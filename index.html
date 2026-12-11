@@ -433,19 +433,48 @@
 
             <div class="calda-track">
                 <div class="calda-stage band-inner">
+                    <!--palavra gigante atrás do copo: contorno + preenchimento que sobe com a calda-->
+                    <p class="calda-word" aria-hidden="true">
+                        <span class="calda-word-line">Caramelo</span>
+                        <span class="calda-word-fill">Caramelo</span>
+                    </p>
+
                     <div class="calda-info">
-                        <span class="pill-new pill-caramel" data-reveal>Feito na hora</span>
-                        <h2 class="title" data-reveal>Caramel <span>Macchiato</span></h2>
-                        <p class="calda-kicker" data-reveal>role devagar e veja a calda cair</p>
-                        <p class="calda-lead" data-reveal>Espresso, leite gelado e baunilha, finalizados com uma calda de
-                            caramelo que escorre pelo chantilly. É a última coisa que entra no copo — e a primeira que
-                            você sente.</p>
-                        <a href="#products" class="btn btn-solid-light" data-reveal>
+                        <span class="pill-new pill-caramel">Feito na hora</span>
+                        <h2 class="title">Caramel <span>Macchiato</span></h2>
+                        <p class="calda-kicker">role devagar e veja a calda cair</p>
+
+                        <ol class="calda-steps" role="list">
+                            <li class="is-on">
+                                <span class="calda-step-num">01</span>
+                                <div>
+                                    <strong>Espresso</strong>
+                                    <span>Duplo, tirado na hora sobre o gelo.</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="calda-step-num">02</span>
+                                <div>
+                                    <strong>Leite e baunilha</strong>
+                                    <span>Leite gelado batido com xarope de baunilha.</span>
+                                </div>
+                            </li>
+                            <li>
+                                <span class="calda-step-num">03</span>
+                                <div>
+                                    <strong>Calda de caramelo</strong>
+                                    <span>Por último, em fios, por cima do chantilly.</span>
+                                </div>
+                            </li>
+                        </ol>
+
+                        <a href="#products" class="btn btn-solid-light">
                             Ver no menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
                         </a>
                     </div>
 
                     <div class="calda-visual">
+                        <span class="calda-floor" aria-hidden="true"></span>
                         <!--a foto final (com calda) é o que aparece sem JavaScript ou com
                             movimento reduzido; o canvas desenha o vídeo por cima-->
                         <img src="src/images/products/6.webp"

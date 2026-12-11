@@ -2089,11 +2089,16 @@ footer {
 
 /* ======================= CALDA (rolagem) =======================
    A faixa é alta (o "trilho"); dentro dela o palco fica preso na
-   tela com position: sticky. A distância rolada dentro do trilho vira
-   o quadro do vídeo: descer derrama a calda, subir devolve. */
+   tela com position: sticky. O script publica --p (0 → 1), o quanto
+   da calda já caiu, já suavizado: o canvas escolhe o quadro e o CSS
+   usa o mesmo número para encher a palavra, esquentar o brilho e
+   acender os passos. */
 
 .band--caramel {
-    background-color: #1a110b;
+    --p: 0;
+    background:
+        radial-gradient(120% 80% at 75% 55%, #3a2312 0%, transparent 60%),
+        linear-gradient(180deg, #160e09 0%, #1f140c 55%, #140c07 100%);
     color: var(--white);
     padding-bottom: var(--seam);
 }
@@ -2106,31 +2111,82 @@ footer {
     color: #e0a050;
 }
 
+/* brilho atrás do copo: esquenta conforme a calda cai */
 .caramel-glow {
     position: absolute;
-    right: 12%;
-    top: 40%;
-    width: min(110vw, 980px);
+    right: 24%;
+    top: 50%;
+    width: min(120vw, 1100px);
     aspect-ratio: 1;
     translate: 50% -50%;
     border-radius: 50%;
-    background: radial-gradient(circle, rgba(224, 160, 80, .26) 0%, rgba(224, 160, 80, .08) 42%, transparent 68%);
+    background: radial-gradient(circle, rgba(232, 160, 72, .42) 0%, rgba(224, 140, 60, .12) 40%, transparent 68%);
+    opacity: calc(.45 + var(--p) * .55);
+    scale: calc(.9 + var(--p) * .15);
 }
 
 .calda-track {
     position: relative;
-    height: 240vh;
+    height: 300vh;
 }
 
 .calda-stage {
     position: sticky;
     top: 0;
-    min-height: 100vh;
-    min-height: 100svh;
+    height: 100vh;
+    height: 100svh;
     display: grid;
     align-items: center;
-    gap: clamp(24px, 6vw, 96px);
-    padding-block: clamp(90px, 12vh, 130px) clamp(24px, 6vh, 60px);
+    gap: clamp(24px, 4vw, 64px);
+    padding-block: clamp(84px, 11vh, 110px) clamp(12px, 3vh, 32px);
+}
+
+/* --- palavra gigante: contorno parado + preenchimento que sobe --- */
+/* centrada atrás do copo, não do palco: assim o texto da esquerda fica
+   sobre o fundo liso e a palavra sangra pela borda direita */
+.calda-word {
+    position: absolute;
+    z-index: 0;
+    left: 64%;
+    top: 54%;
+    translate: -50% -50%;
+    margin: 0;
+    font-size: clamp(5rem, 17vw, 17rem);
+    font-weight: 900;
+    font-style: italic;
+    line-height: .9;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+.calda-word span {
+    display: block;
+}
+
+.calda-word-line {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(224, 160, 80, .22);
+}
+
+/* a mesma palavra por cima, pintada por um degradê cujo topo sobe com --p */
+.calda-word-fill {
+    position: absolute;
+    inset: 0;
+    color: transparent;
+    background: linear-gradient(0deg,
+            rgba(224, 160, 80, .36) 0%,
+            rgba(224, 160, 80, .36) calc(var(--p) * 100%),
+            transparent calc(var(--p) * 100% + 1%));
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.calda-info {
+    position: relative;
+    z-index: 2;
 }
 
 .pill-caramel {
@@ -2146,22 +2202,93 @@ footer {
     font-size: clamp(1.4rem, 2.3vw, 1.8rem);
     line-height: 1.2;
     color: #f0c48a;
-    margin-bottom: 18px;
+    margin-bottom: clamp(18px, 3vh, 30px);
 }
 
-.calda-lead {
-    max-width: 46ch;
-    color: #d9c6b4;
-    margin-bottom: 30px;
+/* --- passos: acendem conforme a calda avança --- */
+.calda-steps {
+    position: relative;
+    display: grid;
+    gap: clamp(12px, 2.2vh, 20px);
+    list-style: none;
+    margin-bottom: clamp(20px, 4vh, 34px);
+    padding-left: 22px;
 }
 
-/* mesmo quadro quadrado + contain do copo da hero: foto e canvas ocupam
-   a mesma caixa e a normalização de arte vale para os dois */
-/* nunca mais alto que a tela menos o menu fixo: o copo inteiro cabe */
+/* trilho e progresso à esquerda dos passos */
+.calda-steps::before,
+.calda-steps::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background-color: rgba(255, 255, 255, .12);
+}
+
+.calda-steps::after {
+    background-color: #e0a050;
+    transform-origin: top;
+    scale: 1 calc(.08 + var(--p) * .92);
+}
+
+.calda-steps li {
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    opacity: .38;
+    translate: 0 4px;
+    transition: opacity .5s var(--ease-out), translate .5s var(--ease-out);
+}
+
+.calda-steps li.is-on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.calda-step-num {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    color: #e0a050;
+}
+
+.calda-steps strong {
+    display: block;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-style: italic;
+}
+
+.calda-steps li span:not(.calda-step-num) {
+    display: block;
+    font-size: .9rem;
+    color: #cdb8a4;
+}
+
+/* --- copo: o maior que a tela comporta --- */
 .calda-visual {
     position: relative;
-    width: min(100%, 520px, calc(100svh - 190px));
+    z-index: 1;
+    width: min(100%, 760px, calc(100svh - 150px));
     justify-self: center;
+    /* o copo cresce um pouco enquanto recebe a calda */
+    scale: calc(1 + var(--p) * .04);
+}
+
+/* sombra no "chão" sob o copo */
+.calda-floor {
+    position: absolute;
+    left: 50%;
+    bottom: 1%;
+    width: 46%;
+    height: 7%;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+    filter: blur(6px);
 }
 
 .calda-photo,
@@ -2173,10 +2300,8 @@ footer {
 }
 
 .calda-photo {
+    position: relative;
     display: block;
-}
-
-.calda-photo {
     translate: 0 var(--art-shift, 0);
     scale: var(--art-scale, 1);
 }
@@ -2209,52 +2334,91 @@ footer {
 
 .bean-ca-1 {
     --rot: 30deg;
-    top: 22%;
-    left: 4%;
-    width: 40px;
+    --d: .6;
+    top: 18%;
+    left: 3%;
+    width: 44px;
 }
 
 .bean-ca-2 {
     --rot: -60deg;
-    bottom: 18%;
-    left: 44%;
-    width: 30px;
+    --d: .8;
+    bottom: 14%;
+    left: 46%;
+    width: 36px;
     animation-delay: -4s;
 }
 
 .leaf-ca-1 {
     --rot: 140deg;
-    top: 12%;
-    right: 6%;
+    --d: .5;
+    top: 14%;
+    right: 5%;
     width: 52px;
     animation-delay: -2s;
 }
 
 @media (min-width: 900px) {
     .calda-stage {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: minmax(300px, .8fr) 1.2fr;
     }
 }
 
+/* celular: copo em cima, grande; a palavra fica atrás dele, não do título;
+   os passos saem para o texto caber abaixo do copo */
 @media (max-width: 899px) {
+    .calda-stage {
+        align-content: center;
+        gap: 6px;
+        padding-top: clamp(72px, 10vh, 96px);
+    }
+
     .calda-visual {
         order: -1;
-        width: min(78%, 380px);
+        width: min(92%, 58svh);
+    }
+
+    .calda-word {
+        left: 50%;
+        top: 36%;
+        font-size: 26vw;
+    }
+
+    .calda-steps {
+        display: none;
+    }
+
+    .calda-info .title {
+        margin-top: 10px;
+    }
+
+    .calda-kicker {
+        margin-bottom: 14px;
     }
 
     .calda-track {
-        height: 200vh;
+        height: 240vh;
     }
 }
 
-/* sem animação: trilho curto, foto final parada */
+/* sem animação: trilho curto, foto final parada, palavra cheia */
 @media (prefers-reduced-motion: reduce) {
+    .band--caramel {
+        --p: 1;
+    }
+
     .calda-track {
         height: auto;
     }
 
     .calda-stage {
         position: static;
+        height: auto;
+    }
+
+    .calda-steps li {
+        opacity: 1;
+        translate: none;
     }
 }
 

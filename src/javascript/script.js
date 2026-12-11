@@ -605,23 +605,37 @@ document.addEventListener('DOMContentLoaded', function () {
         rect: [160.14, 0.41, 679.16, 1851.88]
     };
 
+    const caldaSection = document.getElementById('calda');
     const caldaTrack = document.querySelector('.calda-track');
     const caldaVisual = document.querySelector('.calda-visual');
     const caldaCanvas = document.querySelector('.calda-canvas');
     const caldaPhoto = document.querySelector('.calda-photo');
+    const caldaSteps = Array.from(document.querySelectorAll('.calda-steps li'));
     const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
     let caldaFrames = null;
-    let caldaShown = -1;
+    let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)
+    let caldaCurrent = 0;   // onde ela está agora, alcançando o alvo
+    let caldaLoop = 0;
+    let caldaDrawn = -1;
 
-    function drawCalda() {
-        if (!caldaFrames) return;
+    // rolagem dentro do trilho → progresso da calda. Os primeiros 10%
+    // seguram o copo limpo e os últimos 14% seguram o resultado: a cena
+    // tem começo e fim em vez de já entrar derramando
+    function caldaProgress() {
         const rect = caldaTrack.getBoundingClientRect();
         const run = rect.height - window.innerHeight;
         const t = Math.min(1, Math.max(0, -rect.top / Math.max(1, run)));
+        return Math.min(1, Math.max(0, (t - 0.10) / 0.76));
+    }
+
+    function paintCalda(p) {
+        caldaSection.style.setProperty('--p', p.toFixed(4));
+        caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+        if (!caldaFrames) return;
         const last = caldaFrames.length - 1;
-        const pos = t * last;
-        if (Math.abs(pos - caldaShown) < 0.01) return;
-        caldaShown = pos;
+        const pos = p * last;
+        if (Math.abs(pos - caldaDrawn) < 0.01) return;
+        caldaDrawn = pos;
         const i = Math.floor(pos);
         const mix = pos - i;
         const [x, y, w, h] = CALDA.rect;
@@ -633,6 +647,24 @@ document.addEventListener('DOMContentLoaded', function () {
             caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
             caldaCtx.globalAlpha = 1;
         }
+    }
+
+    // inércia: a calda persegue a rolagem a 12% por quadro. Um giro da
+    // roda do mouse vira um derramar contínuo em vez de um salto
+    function caldaStep() {
+        caldaLoop = 0;
+        caldaCurrent += (caldaTarget - caldaCurrent) * 0.12;
+        if (Math.abs(caldaTarget - caldaCurrent) < 0.0005) caldaCurrent = caldaTarget;
+        else caldaLoop = requestAnimationFrame(caldaStep);
+        paintCalda(caldaCurrent);
+    }
+
+    function caldaScroll() {
+        if (!caldaTrack) return;
+        const rect = caldaTrack.getBoundingClientRect();
+        if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
+        caldaTarget = caldaProgress();
+        if (!caldaLoop) caldaLoop = requestAnimationFrame(caldaStep);
     }
 
     function loadCalda() {
@@ -650,23 +682,29 @@ document.addEventListener('DOMContentLoaded', function () {
             caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
             caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
             caldaCtx.imageSmoothingQuality = 'high';
-            drawCalda();
+            caldaDrawn = -1;
+            paintCalda(caldaCurrent);
             caldaVisual.classList.add('is-ready');
-            scrollHooks.push(drawCalda);
         }).catch(() => {
             // sem os quadros fica a foto final, que já é o estado "com calda"
         });
     }
 
-    if (caldaCtx && CALDA.frames && !motionOff.matches && !saveData && 'IntersectionObserver' in window) {
-        // só baixa os quadros quando a seção está chegando
-        const caldaObserver = new IntersectionObserver((entries, obs) => {
-            if (entries.some(e => e.isIntersecting)) {
-                obs.disconnect();
-                loadCalda();
-            }
-        }, { rootMargin: '900px 0px' });
-        caldaObserver.observe(caldaTrack);
+    if (caldaSection && caldaTrack && !motionOff.matches) {
+        // palavra, brilho e passos funcionam mesmo sem os quadros
+        scrollHooks.push(caldaScroll);
+        caldaScroll();
+
+        if (caldaCtx && CALDA.frames && !saveData && 'IntersectionObserver' in window) {
+            // só baixa os quadros quando a seção está chegando
+            const caldaObserver = new IntersectionObserver((entries, obs) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    obs.disconnect();
+                    loadCalda();
+                }
+            }, { rootMargin: '900px 0px' });
+            caldaObserver.observe(caldaTrack);
+        }
     }
 
     // primeiro giro: meio segundo depois de a página terminar de carregar
