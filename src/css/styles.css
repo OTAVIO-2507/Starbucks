@@ -2123,6 +2123,8 @@ footer {
     background: radial-gradient(circle, rgba(232, 160, 72, .42) 0%, rgba(224, 140, 60, .12) 40%, transparent 68%);
     opacity: calc(.45 + var(--p) * .55);
     scale: calc(.9 + var(--p) * .15);
+    /* camada própria: opacidade e escala mudam sem redesenhar o degradê */
+    will-change: opacity, scale;
 }
 
 .calda-track {
@@ -2171,17 +2173,23 @@ footer {
     -webkit-text-stroke: 1.5px rgba(224, 160, 80, .22);
 }
 
-/* a mesma palavra por cima, pintada por um degradê cujo topo sobe com --p */
-.calda-word-fill {
+/* Preenchimento por "cortina": a máscara desce e a palavra dentro dela
+   sobe a mesma distância, então a palavra fica parada e só a parte
+   visível muda. As duas são só translate em camadas próprias: a placa de
+   vídeo move imagens prontas, sem redesenhar texto de 17rem a cada quadro
+   (um degradê animado dentro do texto custava isso) */
+.calda-word-mask {
     position: absolute;
     inset: 0;
-    color: transparent;
-    background: linear-gradient(0deg,
-            rgba(224, 160, 80, .36) 0%,
-            rgba(224, 160, 80, .36) calc(var(--p) * 100%),
-            transparent calc(var(--p) * 100% + 1%));
-    -webkit-background-clip: text;
-    background-clip: text;
+    overflow: hidden;
+    translate: 0 calc((1 - var(--p)) * 100%);
+    will-change: translate;
+}
+
+.calda-word-fill {
+    color: rgba(224, 160, 80, .36);
+    translate: 0 calc((var(--p) - 1) * 100%);
+    will-change: translate;
 }
 
 .calda-info {
@@ -2232,6 +2240,7 @@ footer {
     background-color: #e0a050;
     transform-origin: top;
     scale: 1 calc(.08 + var(--p) * .92);
+    will-change: scale;
 }
 
 .calda-steps li {
@@ -2274,8 +2283,6 @@ footer {
     z-index: 1;
     width: min(100%, 760px, calc(100svh - 150px));
     justify-self: center;
-    /* o copo cresce um pouco enquanto recebe a calda */
-    scale: calc(1 + var(--p) * .04);
 }
 
 /* sombra no "chão" sob o copo */
@@ -2296,6 +2303,12 @@ footer {
     width: 100%;
     aspect-ratio: 1;
     object-fit: contain;
+}
+
+/* sombra só na foto, que é parada. No canvas ela seria recalculada a cada
+   quadro desenhado — um desfoque de 40px sobre 600x900px, 60 vezes por
+   segundo. A sombra do chão (.calda-floor) já ancora o copo */
+.calda-photo {
     filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5));
 }
 
@@ -2321,6 +2334,7 @@ footer {
     scale: var(--art-scale, 1);
     visibility: hidden;
     pointer-events: none;
+    will-change: contents;
 }
 
 /* com os quadros prontos, o canvas assume e a foto vira reserva */

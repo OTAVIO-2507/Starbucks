@@ -628,9 +628,16 @@ document.addEventListener('DOMContentLoaded', function () {
         return Math.min(1, Math.max(0, (t - 0.10) / 0.76));
     }
 
+    let caldaP = -1;
+
     function paintCalda(p) {
-        caldaSection.style.setProperty('--p', p.toFixed(4));
-        caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+        // a variável só muda quando o valor muda de verdade: cada troca
+        // recalcula o estilo da seção inteira
+        if (Math.abs(p - caldaP) >= 0.001) {
+            caldaP = p;
+            caldaSection.style.setProperty('--p', p.toFixed(3));
+            caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+        }
         if (!caldaFrames) return;
         const last = caldaFrames.length - 1;
         const pos = p * last;
@@ -639,7 +646,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const i = Math.floor(pos);
         const mix = pos - i;
         const [x, y, w, h] = CALDA.rect;
-        caldaCtx.clearRect(0, 0, caldaCanvas.width, caldaCanvas.height);
+        caldaCtx.clearRect(0, 0, 1024, 1956);
         caldaCtx.globalAlpha = 1;
         caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
         if (mix > 0.02 && i < last) {
@@ -647,6 +654,24 @@ document.addEventListener('DOMContentLoaded', function () {
             caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
             caldaCtx.globalAlpha = 1;
         }
+    }
+
+    // o canvas guarda só os pixels que a tela mostra (tamanho exibido x
+    // densidade da tela), não os 1024x1956 do PNG: menos pixels a pintar
+    // por quadro. O desenho continua em coordenadas do PNG via escala
+    function sizeCalda() {
+        const cssW = caldaCanvas.clientWidth;
+        if (!cssW) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // com contain, o PNG ocupa a altura da caixa: escala = altura / 1956
+        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / 1956);
+        caldaCanvas.width = Math.round(1024 * k);
+        caldaCanvas.height = Math.round(1956 * k);
+        caldaCtx.setTransform(k, 0, 0, k, 0, 0);
+        caldaCtx.imageSmoothingEnabled = true;
+        caldaCtx.imageSmoothingQuality = 'medium';
+        caldaDrawn = -1;
+        paintCalda(caldaCurrent);
     }
 
     // inércia: a calda persegue a rolagem a 12% por quadro. Um giro da
@@ -681,10 +706,9 @@ document.addEventListener('DOMContentLoaded', function () {
             const ref = getComputedStyle(caldaPhoto);
             caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
             caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
-            caldaCtx.imageSmoothingQuality = 'high';
-            caldaDrawn = -1;
-            paintCalda(caldaCurrent);
             caldaVisual.classList.add('is-ready');
+            sizeCalda();
+            window.addEventListener('resize', sizeCalda, { passive: true });
         }).catch(() => {
             // sem os quadros fica a foto final, que já é o estado "com calda"
         });
