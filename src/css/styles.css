@@ -2337,6 +2337,20 @@ img.deco-extra {
     filter: blur(var(--blur, 0px)) drop-shadow(0 22px 26px rgba(0, 0, 0, .45));
 }
 
+/* a folha grande da esquerda termina antes de onde o texto começa, com
+   folga para o giro dela e para os 70px que ela anda com o mouse */
+.deco-front .is-edge-left {
+    right: calc(100% - max(var(--gutter), (100% - var(--maxw)) / 2) + 110px);
+}
+
+/* a folha só cabe na margem esquerda em telas largas; nos notebooks a
+   margem tem 60-130px e ela cairia por cima das miniaturas */
+@media (max-width: 1679px) {
+    .deco-front .is-edge-left {
+        display: none;
+    }
+}
+
 /* --- letreiro com chantilly no rodapé --- */
 
 .wordmark {

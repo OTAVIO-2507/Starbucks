@@ -365,10 +365,10 @@ document.addEventListener('DOMContentLoaded', function () {
         { layer: 'mid', kind: 'bean', n: 13, x: 97, y: 21, w: 42, rot: 25, d: .5 },
         { layer: 'mid', kind: 'leaf', n: 4, x: 53, y: 57, w: 120, rot: 20, d: .4 },
         { layer: 'mid', kind: 'leaf', n: 9, x: 96, y: 54, w: 150, rot: -100, d: .45 },
-        { layer: 'mid', kind: 'leaf', n: 6, x: 27, y: 84, w: 130, rot: 10, d: .42 },
         // perto da câmera: grandes, desfocados, por cima do copo; as folhas
         // grandes entram cortadas pela borda da tela, como o pegador do mel
-        { layer: 'front', kind: 'leaf', n: 3, x: -7, y: 70, w: 400, rot: -35, d: 1, blur: 3 },
+        { layer: 'front', kind: 'leaf', n: 3, edge: 'left', y: 66, w: 380, rot: -35, d: 1, blur: 3 },
+        { layer: 'front', kind: 'leaf', n: 1, x: 44, y: 78, w: 330, rot: 18, d: .95, blur: 3.5 },
         { layer: 'front', kind: 'leaf', n: 8, x: 89, y: -4, w: 260, rot: 150, d: .9, blur: 2.5 },
         { layer: 'front', kind: 'bean', n: 5, x: 47, y: 15, w: 105, rot: 40, d: .9, blur: 5 },
         { layer: 'front', kind: 'bean', n: 10, x: 60, y: 76, w: 120, rot: -20, d: 1, blur: 6 },
@@ -384,14 +384,18 @@ document.addEventListener('DOMContentLoaded', function () {
         img.decoding = 'async';
         img.setAttribute('aria-hidden', 'true');
         img.className = o.kind + ' deco-extra is-' + o.layer;
-        img.style.left = o.x + '%';
+        // edge: presa ao começo da coluna de texto, nunca por cima dela
+        if (o.edge) img.classList.add('is-edge-' + o.edge);
+        else img.style.left = o.x + '%';
         img.style.top = o.y + '%';
-        img.style.width = o.w + 'px';
+        // as larguras foram medidas numa tela de 1920px; em telas menores os
+        // ornamentos encolhem na mesma proporção, sem invadir texto e botões
+        img.style.width = 'min(' + o.w + 'px, ' + (o.w / 19.2).toFixed(2) + 'vw)';
         img.style.setProperty('--rot', o.rot + 'deg');
         img.style.setProperty('--d', o.d);
         if (o.blur) img.style.setProperty('--blur', o.blur + 'px');
         // balanços fora de fase, senão os grãos mexem todos juntos
-        img.style.animationDelay = (-(o.x * 7 + o.y * 3) % 11) + 's';
+        img.style.animationDelay = (-((o.x || 0) * 7 + o.y * 3) % 11) + 's';
         return img;
     }
 
