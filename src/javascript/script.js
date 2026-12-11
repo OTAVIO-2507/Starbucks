@@ -589,6 +589,84 @@ document.addEventListener('DOMContentLoaded', function () {
         wordmarkScroll();
     }
 
+    /* =============================================================
+       CALDA NA ROLAGEM
+       Vídeo do Seedance 2.5 que começa no copo sem calda e termina na
+       foto do Caramel Macchiato. Os quadros (fundo recortado) ficam no
+       sistema de coordenadas do PNG; a posição da rolagem dentro do
+       trilho escolhe o quadro, e o seguinte entra misturado com a fração
+       que falta. Descer derrama, subir devolve.
+       ============================================================= */
+    const CALDA = {
+        path: 'src/images/calda/',
+        frames: 0,      // preenchido quando os quadros existem
+        rect: [0, 0, 1024, 1536]
+    };
+
+    const caldaTrack = document.querySelector('.calda-track');
+    const caldaVisual = document.querySelector('.calda-visual');
+    const caldaCanvas = document.querySelector('.calda-canvas');
+    const caldaPhoto = document.querySelector('.calda-photo');
+    const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
+    let caldaFrames = null;
+    let caldaShown = -1;
+
+    function drawCalda() {
+        if (!caldaFrames) return;
+        const rect = caldaTrack.getBoundingClientRect();
+        const run = rect.height - window.innerHeight;
+        const t = Math.min(1, Math.max(0, -rect.top / Math.max(1, run)));
+        const last = caldaFrames.length - 1;
+        const pos = t * last;
+        if (Math.abs(pos - caldaShown) < 0.01) return;
+        caldaShown = pos;
+        const i = Math.floor(pos);
+        const mix = pos - i;
+        const [x, y, w, h] = CALDA.rect;
+        caldaCtx.clearRect(0, 0, caldaCanvas.width, caldaCanvas.height);
+        caldaCtx.globalAlpha = 1;
+        caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
+        if (mix > 0.02 && i < last) {
+            caldaCtx.globalAlpha = mix;
+            caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
+            caldaCtx.globalAlpha = 1;
+        }
+    }
+
+    function loadCalda() {
+        const jobs = [];
+        for (let i = 1; i <= CALDA.frames; i++) {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = CALDA.path + String(i).padStart(3, '0') + '.webp';
+            jobs.push(img.decode().then(() =>
+                window.createImageBitmap ? createImageBitmap(img) : img));
+        }
+        Promise.all(jobs).then(frames => {
+            caldaFrames = frames;
+            const ref = getComputedStyle(caldaPhoto);
+            caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
+            caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
+            caldaCtx.imageSmoothingQuality = 'high';
+            drawCalda();
+            caldaVisual.classList.add('is-ready');
+            scrollHooks.push(drawCalda);
+        }).catch(() => {
+            // sem os quadros fica a foto final, que já é o estado "com calda"
+        });
+    }
+
+    if (caldaCtx && CALDA.frames && !motionOff.matches && !saveData && 'IntersectionObserver' in window) {
+        // só baixa os quadros quando a seção está chegando
+        const caldaObserver = new IntersectionObserver((entries, obs) => {
+            if (entries.some(e => e.isIntersecting)) {
+                obs.disconnect();
+                loadCalda();
+            }
+        }, { rootMargin: '900px 0px' });
+        caldaObserver.observe(caldaTrack);
+    }
+
     // primeiro giro: meio segundo depois de a página terminar de carregar
     function firstSpin() {
         window.setTimeout(playSpin, 500);
