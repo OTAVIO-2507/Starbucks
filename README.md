@@ -29,6 +29,9 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Seção institucional com fundo e composição próprios
 - Animações suaves de entrada e interação em CSS e JavaScript
 - Design tokens centralizados em `variables.css`
+- Parallax em camadas: grãos, folhas e o copo seguem o mouse conforme a distância da câmera — os de perto andam mais e desfocam
+- Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
+- Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 
 ## Decisões de projeto
 
@@ -39,6 +42,10 @@ Algumas escolhas que não são óbvias pelo código:
 **A seção ativa é a última que cruzou 35% da tela.** Não é a que está no topo nem a mais visível: é uma linha imaginária a 35% da altura da viewport, e vale a última seção cujo topo já passou dela. A regra evita o menu piscando entre dois itens quando duas seções dividem a tela.
 
 **A revelação acontece uma vez e o observador se desliga.** Cada elemento com `data-reveal` recebe a classe e sai do `IntersectionObserver` na mesma chamada — quem já apareceu não volta a ser observado, e nada é reescondido ao rolar de volta.
+
+**Profundidade é uma variável, não uma animação por elemento.** O script só publica a posição do mouse e da rolagem (`--px`, `--py`, `--sy`) nas faixas visíveis; cada ornamento declara a própria distância da câmera em `--d` e o CSS faz a conta. Tudo anda pela propriedade `translate`, que soma com o balanço das folhas e grãos em vez de sobrescrevê-lo. A sombra do copo anda só 1/4 do que o copo anda — a diferença entre os dois é o que separa o copo da parede.
+
+**O chantilly é um filtro, não uma imagem.** Faixa e gotas são formas SVG simples; o filtro "goo" (desfoque + limiar de alfa) as funde num líquido só, e a máscara das letras limita o creme ao letreiro. A rolagem só muda a altura das gotas.
 
 **O conteúdo não depende de JavaScript para existir.** Um bloco `<noscript>` força `[data-reveal] { opacity: 1 }`, e navegadores sem `IntersectionObserver` caem em `revealAll()`. Sem essas duas saídas, a animação de entrada viraria uma página em branco no primeiro cenário em que o script não rodasse.
 
