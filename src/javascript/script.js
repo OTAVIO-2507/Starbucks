@@ -222,12 +222,17 @@ document.addEventListener('DOMContentLoaded', function () {
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
     const heroSlides = [
-        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly' },
-        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas' },
-        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda' },
-        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly' },
-        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
+        // field: o campo escuro da hero; panel: o painel atrás do copo.
+        // Cada bebida pinta a hero com a própria cor, como a troca de sabor
+        // do site conceito da Vigor
+        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly', field: '#1f0d0a', panel: '#e4572e' },
+        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas', field: '#170e0a', panel: '#7a4a32' },
+        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda', field: '#1d1306', panel: '#e9a11b' },
+        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly', field: '#0b1e19', panel: '#0f9d63' },
+        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly', field: '#200b12', panel: '#df4f7c' }
     ];
+
+    const heroSection = document.getElementById('home');
 
     // o copo principal; sombra e brilho são cópias que seguem a mesma bebida
     const heroImage = document.querySelector('.cup-3d .home-image');
@@ -245,6 +250,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         heroLayers.forEach(layer => { layer.src = slide.img; });
         heroImage.alt = slide.alt;
+
+        if (heroSection) {
+            heroSection.style.setProperty('--hero-field', slide.field);
+            heroSection.style.setProperty('--hero-panel', slide.panel);
+        }
         heroWords.forEach(word => { word.textContent = slide.nome; });
         heroThumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === heroIndex));
 
@@ -577,6 +587,86 @@ document.addEventListener('DOMContentLoaded', function () {
 
         scrollHooks.push(wordmarkScroll);
         wordmarkScroll();
+    }
+
+    /* =============================================================
+       CALDA NA ROLAGEM
+       Vídeo do Seedance 2.5 que começa no copo sem calda e termina na
+       foto do Caramel Macchiato. Os quadros (fundo recortado) ficam no
+       sistema de coordenadas do PNG; a posição da rolagem dentro do
+       trilho escolhe o quadro, e o seguinte entra misturado com a fração
+       que falta. Descer derrama, subir devolve.
+       ============================================================= */
+    const CALDA = {
+        path: 'src/images/calda/',
+        frames: 97,
+        // em pixels do PNG, já somados os 420px que o canvas tem a mais
+        // em cima para caber o fio de caramelo caindo
+        rect: [160.14, 0.41, 679.16, 1851.88]
+    };
+
+    const caldaTrack = document.querySelector('.calda-track');
+    const caldaVisual = document.querySelector('.calda-visual');
+    const caldaCanvas = document.querySelector('.calda-canvas');
+    const caldaPhoto = document.querySelector('.calda-photo');
+    const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
+    let caldaFrames = null;
+    let caldaShown = -1;
+
+    function drawCalda() {
+        if (!caldaFrames) return;
+        const rect = caldaTrack.getBoundingClientRect();
+        const run = rect.height - window.innerHeight;
+        const t = Math.min(1, Math.max(0, -rect.top / Math.max(1, run)));
+        const last = caldaFrames.length - 1;
+        const pos = t * last;
+        if (Math.abs(pos - caldaShown) < 0.01) return;
+        caldaShown = pos;
+        const i = Math.floor(pos);
+        const mix = pos - i;
+        const [x, y, w, h] = CALDA.rect;
+        caldaCtx.clearRect(0, 0, caldaCanvas.width, caldaCanvas.height);
+        caldaCtx.globalAlpha = 1;
+        caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
+        if (mix > 0.02 && i < last) {
+            caldaCtx.globalAlpha = mix;
+            caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
+            caldaCtx.globalAlpha = 1;
+        }
+    }
+
+    function loadCalda() {
+        const jobs = [];
+        for (let i = 1; i <= CALDA.frames; i++) {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = CALDA.path + String(i).padStart(3, '0') + '.webp';
+            jobs.push(img.decode().then(() =>
+                window.createImageBitmap ? createImageBitmap(img) : img));
+        }
+        Promise.all(jobs).then(frames => {
+            caldaFrames = frames;
+            const ref = getComputedStyle(caldaPhoto);
+            caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
+            caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
+            caldaCtx.imageSmoothingQuality = 'high';
+            drawCalda();
+            caldaVisual.classList.add('is-ready');
+            scrollHooks.push(drawCalda);
+        }).catch(() => {
+            // sem os quadros fica a foto final, que já é o estado "com calda"
+        });
+    }
+
+    if (caldaCtx && CALDA.frames && !motionOff.matches && !saveData && 'IntersectionObserver' in window) {
+        // só baixa os quadros quando a seção está chegando
+        const caldaObserver = new IntersectionObserver((entries, obs) => {
+            if (entries.some(e => e.isIntersecting)) {
+                obs.disconnect();
+                loadCalda();
+            }
+        }, { rootMargin: '900px 0px' });
+        caldaObserver.observe(caldaTrack);
     }
 
     // primeiro giro: meio segundo depois de a página terminar de carregar

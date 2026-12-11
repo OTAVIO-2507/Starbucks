@@ -543,6 +543,13 @@ footer {
    vertical em duas camadas — cheia e contornada. */
 
 #home {
+    /* a bebida escolhida pinta a hero: o script troca as duas cores e a
+       transição faz a mudança escorrer em vez de piscar. O padrão é o do
+       Tropical, a bebida que abre a página */
+    --hero-field: #1f0d0a;
+    --hero-panel: #e4572e;
+    background-color: var(--hero-field);
+    transition: background-color .9s var(--ease-out);
     --panel-top: clamp(80px, 10vh, 116px);
     /* o copo é posicionado a partir da largura do painel, não da
        viewport: com valores independentes os dois se afastavam em
@@ -586,7 +593,8 @@ footer {
     right: 0;
     bottom: calc(var(--seam) + 10px);
     width: var(--panel-w);
-    background-color: var(--green-panel);
+    background-color: var(--hero-panel);
+    transition: background-color .9s var(--ease-out);
     border-radius: clamp(52px, 7vw, 118px) 0 0 clamp(52px, 7vw, 118px);
 }
 
@@ -620,7 +628,9 @@ footer {
     font-size: clamp(1.3rem, 2vw, 1.6rem);
     font-weight: 400;
     line-height: 1.2;
-    color: var(--green-bright);
+    /* um pouco mais claro que o painel, para ler bem no campo escuro */
+    color: color-mix(in srgb, var(--hero-panel) 60%, white);
+    transition: color .9s var(--ease-out);
     margin-bottom: 20px;
 }
 
@@ -951,8 +961,9 @@ footer {
 }
 
 .hero-thumb.is-active {
-    border-color: var(--green-bright);
-    background-color: rgba(46, 203, 133, .14);
+    border-color: var(--hero-panel);
+    background-color: color-mix(in srgb, var(--hero-panel) 16%, transparent);
+    transition: border-color .9s var(--ease-out), background-color .9s var(--ease-out);
 }
 
 .hero-arrows {
@@ -2074,6 +2085,177 @@ footer {
     left: 6%;
     width: 38px;
     animation-delay: -3.5s;
+}
+
+/* ======================= CALDA (rolagem) =======================
+   A faixa é alta (o "trilho"); dentro dela o palco fica preso na
+   tela com position: sticky. A distância rolada dentro do trilho vira
+   o quadro do vídeo: descer derrama a calda, subir devolve. */
+
+.band--caramel {
+    background-color: #1a110b;
+    color: var(--white);
+    padding-bottom: var(--seam);
+}
+
+.band--caramel .title {
+    color: var(--white);
+}
+
+.band--caramel .title span {
+    color: #e0a050;
+}
+
+.caramel-glow {
+    position: absolute;
+    right: 12%;
+    top: 40%;
+    width: min(110vw, 980px);
+    aspect-ratio: 1;
+    translate: 50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(224, 160, 80, .26) 0%, rgba(224, 160, 80, .08) 42%, transparent 68%);
+}
+
+.calda-track {
+    position: relative;
+    height: 240vh;
+}
+
+.calda-stage {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    align-items: center;
+    gap: clamp(24px, 6vw, 96px);
+    padding-block: clamp(90px, 12vh, 130px) clamp(24px, 6vh, 60px);
+}
+
+.pill-caramel {
+    background-color: #b8732c;
+}
+
+.calda-info .title {
+    margin: 16px 0 6px;
+}
+
+.calda-kicker {
+    font-family: var(--font-script);
+    font-size: clamp(1.4rem, 2.3vw, 1.8rem);
+    line-height: 1.2;
+    color: #f0c48a;
+    margin-bottom: 18px;
+}
+
+.calda-lead {
+    max-width: 46ch;
+    color: #d9c6b4;
+    margin-bottom: 30px;
+}
+
+/* mesmo quadro quadrado + contain do copo da hero: foto e canvas ocupam
+   a mesma caixa e a normalização de arte vale para os dois */
+/* nunca mais alto que a tela menos o menu fixo: o copo inteiro cabe */
+.calda-visual {
+    position: relative;
+    width: min(100%, 520px, calc(100svh - 190px));
+    justify-self: center;
+}
+
+.calda-photo,
+.calda-canvas {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5));
+}
+
+.calda-photo {
+    display: block;
+}
+
+.calda-photo {
+    translate: 0 var(--art-shift, 0);
+    scale: var(--art-scale, 1);
+}
+
+/* O canvas tem a altura da foto mais 420px por cima (1956 = 1536 + 420),
+   ancorado embaixo. Com contain, a escala é a mesma da foto porque as
+   duas caixas usam a altura; a normalização de arte é corrigida para a
+   caixa maior: o deslocamento em % é proporcional à altura e o centro da
+   escala é o centro da foto, que fica a 60,74% do canvas. */
+.calda-canvas {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: calc(100% * 1956 / 1536);
+    aspect-ratio: auto;
+    transform-origin: 50% 60.74%;
+    translate: 0 calc(var(--art-shift, 0%) * 1536 / 1956);
+    scale: var(--art-scale, 1);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* com os quadros prontos, o canvas assume e a foto vira reserva */
+.calda-visual.is-ready .calda-canvas {
+    visibility: visible;
+}
+
+.calda-visual.is-ready .calda-photo {
+    visibility: hidden;
+}
+
+.bean-ca-1 {
+    --rot: 30deg;
+    top: 22%;
+    left: 4%;
+    width: 40px;
+}
+
+.bean-ca-2 {
+    --rot: -60deg;
+    bottom: 18%;
+    left: 44%;
+    width: 30px;
+    animation-delay: -4s;
+}
+
+.leaf-ca-1 {
+    --rot: 140deg;
+    top: 12%;
+    right: 6%;
+    width: 52px;
+    animation-delay: -2s;
+}
+
+@media (min-width: 900px) {
+    .calda-stage {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 899px) {
+    .calda-visual {
+        order: -1;
+        width: min(78%, 380px);
+    }
+
+    .calda-track {
+        height: 200vh;
+    }
+}
+
+/* sem animação: trilho curto, foto final parada */
+@media (prefers-reduced-motion: reduce) {
+    .calda-track {
+        height: auto;
+    }
+
+    .calda-stage {
+        position: static;
+    }
 }
 
 /* ========================== FOOTER ============================== */

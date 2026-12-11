@@ -422,6 +422,42 @@
             </div>
         </section>
 
+        <!--CALDA: a seção fica presa na tela e a rolagem derrama o caramelo-->
+        <section id="calda" class="band band--caramel seam-down" data-parallax>
+            <div class="deco" aria-hidden="true">
+                <span class="caramel-glow"></span>
+                <img class="bean bean-ca-1" src="src/images/ingredientes/grao-04.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+                <img class="bean bean-ca-2" src="src/images/ingredientes/grao-11.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+                <img class="leaf leaf-ca-1" src="src/images/ingredientes/folha-05.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+            </div>
+
+            <div class="calda-track">
+                <div class="calda-stage band-inner">
+                    <div class="calda-info">
+                        <span class="pill-new pill-caramel" data-reveal>Feito na hora</span>
+                        <h2 class="title" data-reveal>Caramel <span>Macchiato</span></h2>
+                        <p class="calda-kicker" data-reveal>role devagar e veja a calda cair</p>
+                        <p class="calda-lead" data-reveal>Espresso, leite gelado e baunilha, finalizados com uma calda de
+                            caramelo que escorre pelo chantilly. É a última coisa que entra no copo — e a primeira que
+                            você sente.</p>
+                        <a href="#products" class="btn btn-solid-light" data-reveal>
+                            Ver no menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </a>
+                    </div>
+
+                    <div class="calda-visual">
+                        <!--a foto final (com calda) é o que aparece sem JavaScript ou com
+                            movimento reduzido; o canvas desenha o vídeo por cima-->
+                        <img src="src/images/products/6.webp"
+                            alt="Caramel Macchiato com calda de caramelo sobre o chantilly" class="calda-photo"
+                            width="1024" height="1536" loading="lazy">
+                        <!--420px mais alto que a foto: o fio de caramelo desce do alto da seção-->
+                        <canvas class="calda-canvas" width="1024" height="1956" aria-hidden="true"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!--GRÃOS: seleção, da fazenda à xícara-->
         <section id="graos" class="band band--green band--origin seam-down" data-parallax>
             <div class="deco" aria-hidden="true">
