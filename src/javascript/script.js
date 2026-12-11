@@ -111,6 +111,92 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* =============================================================
+       GIRO DO COPO
+       Um vídeo de 4 s (gerado a partir da própria foto, que é o
+       primeiro e o último quadro) virou 97 quadros WebP com o fundo
+       recortado. Eles só são baixados depois que a página carrega e
+       são desenhados num canvas por cima do PNG — por isso o copo
+       parado continua sendo a foto em alta resolução.
+       ============================================================= */
+    const SPIN = {
+        slide: 0,                       // Tropical
+        path: 'src/images/spin/tropical/',
+        frames: 97,
+        fps: 24,
+        // onde o recorte dos quadros cai, em pixels do PNG original
+        rect: [199.3, 232.76, 621.51, 1020.11]
+    };
+
+    const spinCanvas = document.querySelector('.cup-spin');
+    const spinStage = document.querySelector('.cup-3d');
+    const spinCtx = spinCanvas ? spinCanvas.getContext('2d') : null;
+    const motionOff = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = navigator.connection && navigator.connection.saveData;
+    let spinLoading = null;
+    let spinFrame = 0;
+    let spinPlaying = false;
+
+    function loadSpin() {
+        if (!spinLoading) {
+            const jobs = [];
+            for (let i = 1; i <= SPIN.frames; i++) {
+                const img = new Image();
+                img.decoding = 'async';
+                img.src = SPIN.path + String(i).padStart(3, '0') + '.webp';
+                jobs.push(img.decode().then(() => img));
+            }
+            spinLoading = Promise.all(jobs);
+        }
+        return spinLoading;
+    }
+
+    function stopSpin() {
+        if (spinFrame) cancelAnimationFrame(spinFrame);
+        spinFrame = 0;
+        spinPlaying = false;
+        if (spinStage) spinStage.classList.remove('is-spinning');
+    }
+
+    function playSpin() {
+        if (!spinCtx || spinPlaying || motionOff.matches || saveData || heroIndex !== SPIN.slide) return;
+
+        loadSpin().then(frames => {
+            if (spinPlaying || heroIndex !== SPIN.slide) return;
+            spinPlaying = true;
+
+            // o canvas herda a normalização de arte da foto que ele cobre
+            const ref = getComputedStyle(heroImage);
+            spinCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
+            spinCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
+            spinCtx.imageSmoothingQuality = 'high';
+
+            const [x, y, w, h] = SPIN.rect;
+            const start = performance.now();
+            let shown = -1;
+
+            const tick = (now) => {
+                const i = Math.floor((now - start) / 1000 * SPIN.fps);
+                if (i >= frames.length) {
+                    stopSpin();
+                    return;
+                }
+                if (i !== shown) {
+                    spinCtx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
+                    spinCtx.drawImage(frames[i], x, y, w, h);
+                    // só troca a foto pelo canvas depois do primeiro quadro desenhado
+                    if (shown === -1) spinStage.classList.add('is-spinning');
+                    shown = i;
+                }
+                spinFrame = requestAnimationFrame(tick);
+            };
+            spinFrame = requestAnimationFrame(tick);
+        }).catch(() => {
+            // sem os quadros, o copo só fica parado — que é o estado normal
+            spinLoading = null;
+        });
+    }
+
+    /* =============================================================
        CARROSSEL DA HERO
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
@@ -132,6 +218,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let heroIndex = 0;
 
     function showSlide(index) {
+        stopSpin();
         heroIndex = (index + heroSlides.length) % heroSlides.length;
         const slide = heroSlides[heroIndex];
 
@@ -150,6 +237,9 @@ document.addEventListener('DOMContentLoaded', function () {
         heroLayers.forEach(layer => layer.classList.remove('is-swapping'));
         void heroImage.offsetWidth;
         heroLayers.forEach(layer => layer.classList.add('is-swapping'));
+
+        // voltou para a bebida que tem giro: gira depois que o copo assenta
+        if (heroIndex === SPIN.slide) window.setTimeout(playSpin, 550);
     }
 
     if (heroImage && heroThumbs.length) {
@@ -436,6 +526,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
         scrollHooks.push(wordmarkScroll);
         wordmarkScroll();
+    }
+
+    // primeiro giro: meio segundo depois de a página terminar de carregar
+    function firstSpin() {
+        window.setTimeout(playSpin, 500);
+    }
+    if (document.readyState === 'complete') {
+        firstSpin();
+    } else {
+        window.addEventListener('load', firstSpin, { once: true });
     }
 
     onScroll();

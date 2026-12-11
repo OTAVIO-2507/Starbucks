@@ -2248,6 +2248,35 @@ footer {
     filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
 }
 
+/* --- giro do copo (sequência de quadros) --- */
+
+/* mesma caixa, mesma normalização e mesma inclinação do PNG; as variáveis
+   de arte vêm do script, copiadas da imagem que o canvas substitui */
+.cup-spin {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    translate: 0 var(--art-shift, 0);
+    rotate: var(--hero-tilt, -7deg);
+    scale: var(--art-scale, 1);
+    filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
+    pointer-events: none;
+    visibility: hidden;
+}
+
+/* durante o giro só o canvas aparece: com o PNG atrás, as partes
+   transparentes do quadro deixariam ver o copo parado por baixo */
+.cup-3d.is-spinning .cup-spin {
+    visibility: visible;
+}
+
+.cup-3d.is-spinning>.home-image {
+    visibility: hidden;
+}
+
 /* --- grãos e folhas perto da câmera (criados pelo script) --- */
 
 .deco-front {
