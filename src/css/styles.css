@@ -1191,7 +1191,8 @@ footer {
     min-height: 300px;
 }
 
-.spotlight-visual>img {
+/* só o copo: as folhas e o grão também são <img> filhos do destaque */
+.spotlight-visual>img:not(.leaf, .bean) {
     position: relative;
     z-index: 1;
     width: min(100%, 400px);
@@ -2157,7 +2158,7 @@ footer {
     --reach-y: 46px;
 }
 
-[data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img, .berry-image, .origin-image) {
+[data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img:not(.leaf, .bean), .berry-image, .origin-image) {
     translate:
         calc(var(--px) * var(--d, .3) * var(--reach-x))
         calc(var(--py) * var(--d, .3) * var(--reach-y) + var(--sy) * var(--d, .3));
@@ -2184,7 +2185,7 @@ footer {
 .bean { --d: .55; }
 .bean-hero-2,
 .bean-hero-3 { --d: .3; }
-.spotlight-visual>img,
+.spotlight-visual>img:not(.leaf, .bean),
 .berry-image,
 .origin-image { --d: .22; }
 .leaf-sp-1,
@@ -2347,7 +2348,7 @@ img.deco-extra {
 
 @media (prefers-reduced-motion: reduce) {
 
-    [data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img, .berry-image, .origin-image),
+    [data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img:not(.leaf, .bean), .berry-image, .origin-image),
     .cup-3d,
     .hero-fav,
     .cup-shadow {
