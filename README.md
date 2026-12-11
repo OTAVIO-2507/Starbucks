@@ -32,6 +32,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Parallax em camadas: grãos, folhas e o copo seguem o mouse conforme a distância da câmera — os de perto andam mais e desfocam
 - Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
+- Copo da hero gira ao abrir a página: 97 quadros de um vídeo gerado a partir da própria foto, com o fundo recortado e desenhados num canvas por cima do PNG
 
 ## Decisões de projeto
 
@@ -46,6 +47,8 @@ Algumas escolhas que não são óbvias pelo código:
 **Profundidade é uma variável, não uma animação por elemento.** O script só publica a posição do mouse e da rolagem (`--px`, `--py`, `--sy`) nas faixas visíveis; cada ornamento declara a própria distância da câmera em `--d` e o CSS faz a conta. Tudo anda pela propriedade `translate`, que soma com o balanço das folhas e grãos em vez de sobrescrevê-lo. A sombra do copo anda só 1/4 do que o copo anda — a diferença entre os dois é o que separa o copo da parede.
 
 **O chantilly é um filtro, não uma imagem.** Faixa e gotas são formas SVG simples; o filtro "goo" (desfoque + limiar de alfa) as funde num líquido só, e a máscara das letras limita o creme ao letreiro. A rolagem só muda a altura das gotas.
+
+**O giro é uma sequência de quadros, não um vídeo.** Um `<video>` com fundo transparente não funciona igual em todos os navegadores e não deixa controlar quadro a quadro. Os quadros WebP só são baixados depois do `load`, nunca com `prefers-reduced-motion` ou economia de dados, e estão no mesmo sistema de coordenadas do PNG: o primeiro e o último caem exatamente sobre a foto, que é o que aparece com o copo parado. Durante o giro a foto fica escondida — com ela atrás, as partes transparentes do quadro deixariam ver o copo parado por baixo.
 
 **O conteúdo não depende de JavaScript para existir.** Um bloco `<noscript>` força `[data-reveal] { opacity: 1 }`, e navegadores sem `IntersectionObserver` caem em `revealAll()`. Sem essas duas saídas, a animação de entrada viraria uma página em branco no primeiro cenário em que o script não rodasse.
 
