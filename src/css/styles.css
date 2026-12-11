@@ -2227,6 +2227,22 @@ footer {
         calc(var(--py) * .34 * .25 * var(--reach-y) + 6%);
 }
 
+/* a sombra entra junto com o copo na troca de bebida, mas sem o swapIn:
+   o "both" dele deixaria a sombra presa em opacidade 1, preta demais */
+.cup-shadow.is-swapping {
+    animation-name: shadowIn;
+}
+
+@keyframes shadowIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: .5;
+    }
+}
+
 /* com a sombra na parede, a sombra própria do copo fica só de contato */
 .cup-3d>.home-image:not(.cup-sheen) {
     filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
