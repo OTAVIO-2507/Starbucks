@@ -222,12 +222,17 @@ document.addEventListener('DOMContentLoaded', function () {
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
     const heroSlides = [
-        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly' },
-        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas' },
-        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda' },
-        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly' },
-        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
+        // field: o campo escuro da hero; panel: o painel atrás do copo.
+        // Cada bebida pinta a hero com a própria cor, como a troca de sabor
+        // do site conceito da Vigor
+        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly', field: '#1f0d0a', panel: '#e4572e' },
+        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas', field: '#170e0a', panel: '#7a4a32' },
+        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda', field: '#1d1306', panel: '#e9a11b' },
+        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly', field: '#0b1e19', panel: '#0f9d63' },
+        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly', field: '#200b12', panel: '#df4f7c' }
     ];
+
+    const heroSection = document.getElementById('home');
 
     // o copo principal; sombra e brilho são cópias que seguem a mesma bebida
     const heroImage = document.querySelector('.cup-3d .home-image');
@@ -245,6 +250,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         heroLayers.forEach(layer => { layer.src = slide.img; });
         heroImage.alt = slide.alt;
+
+        if (heroSection) {
+            heroSection.style.setProperty('--hero-field', slide.field);
+            heroSection.style.setProperty('--hero-panel', slide.panel);
+        }
         heroWords.forEach(word => { word.textContent = slide.nome; });
         heroThumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === heroIndex));
 

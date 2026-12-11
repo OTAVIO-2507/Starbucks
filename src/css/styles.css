@@ -543,6 +543,13 @@ footer {
    vertical em duas camadas — cheia e contornada. */
 
 #home {
+    /* a bebida escolhida pinta a hero: o script troca as duas cores e a
+       transição faz a mudança escorrer em vez de piscar. O padrão é o do
+       Tropical, a bebida que abre a página */
+    --hero-field: #1f0d0a;
+    --hero-panel: #e4572e;
+    background-color: var(--hero-field);
+    transition: background-color .9s var(--ease-out);
     --panel-top: clamp(80px, 10vh, 116px);
     /* o copo é posicionado a partir da largura do painel, não da
        viewport: com valores independentes os dois se afastavam em
@@ -586,7 +593,8 @@ footer {
     right: 0;
     bottom: calc(var(--seam) + 10px);
     width: var(--panel-w);
-    background-color: var(--green-panel);
+    background-color: var(--hero-panel);
+    transition: background-color .9s var(--ease-out);
     border-radius: clamp(52px, 7vw, 118px) 0 0 clamp(52px, 7vw, 118px);
 }
 
@@ -620,7 +628,9 @@ footer {
     font-size: clamp(1.3rem, 2vw, 1.6rem);
     font-weight: 400;
     line-height: 1.2;
-    color: var(--green-bright);
+    /* um pouco mais claro que o painel, para ler bem no campo escuro */
+    color: color-mix(in srgb, var(--hero-panel) 60%, white);
+    transition: color .9s var(--ease-out);
     margin-bottom: 20px;
 }
 
@@ -951,8 +961,9 @@ footer {
 }
 
 .hero-thumb.is-active {
-    border-color: var(--green-bright);
-    background-color: rgba(46, 203, 133, .14);
+    border-color: var(--hero-panel);
+    background-color: color-mix(in srgb, var(--hero-panel) 16%, transparent);
+    transition: border-color .9s var(--ease-out), background-color .9s var(--ease-out);
 }
 
 .hero-arrows {

@@ -34,6 +34,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 - Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
+- Cada bebida pinta a hero com a própria cor (campo, painel, subtítulo e miniatura ativa), com transição suave
 - Copo da hero gira ao abrir a página: 97 quadros de um vídeo gerado a partir da própria foto, com o fundo recortado e desenhados num canvas por cima do PNG
 
 ## Decisões de projeto
