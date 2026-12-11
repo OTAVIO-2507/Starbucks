@@ -115,11 +115,11 @@ document.addEventListener('DOMContentLoaded', function () {
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
     const heroSlides = [
-        { img: 'src/images/products/7.png', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly' },
-        { img: 'src/images/products/1.png', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas' },
-        { img: 'src/images/products/4.png', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda' },
-        { img: 'src/images/products/5.png', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly' },
-        { img: 'src/images/products/2.png', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
+        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly' },
+        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas' },
+        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda' },
+        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly' },
+        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
     ];
 
     // o copo principal; sombra e brilho são cópias que seguem a mesma bebida
