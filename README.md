@@ -60,7 +60,7 @@ Algumas escolhas que não são óbvias pelo código:
 | HTML5 | Estrutura semântica da página |
 | CSS3 | Variáveis de design, media queries e animações customizadas |
 | JavaScript | Interações da navbar e animações |
-| Google Fonts | Tipografia da página |
+| Google Fonts | Poppins (títulos em itálico pesado e texto) e Caveat Brush (subtítulos em pincel) |
 
 ## Como executar
 
