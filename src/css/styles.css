@@ -85,42 +85,42 @@ img {
 
    Corpo = faixa de linhas com pelo menos 15% da largura máxima
    (descarta canudo), sobre pixels com alpha > 40 (descarta sombra). */
-img[src$="products/1.png"] {
+img[src$="products/1.webp"] {
     --art-scale: .845;
     --art-shift: .16%;
 }
 
-img[src$="products/2.png"] {
+img[src$="products/2.webp"] {
     --art-scale: .858;
     --art-shift: .42%;
 }
 
-img[src$="products/3.png"] {
+img[src$="products/3.webp"] {
     --art-scale: 1.303;
     --art-shift: 3.01%;
 }
 
-img[src$="products/4.png"] {
+img[src$="products/4.webp"] {
     --art-scale: .869;
     --art-shift: .47%;
 }
 
-img[src$="products/5.png"] {
+img[src$="products/5.webp"] {
     --art-scale: 1.042;
     --art-shift: -.2%;
 }
 
-img[src$="products/6.png"] {
+img[src$="products/6.webp"] {
     --art-scale: .979;
     --art-shift: -4.21%;
 }
 
-img[src$="products/7.png"] {
+img[src$="products/7.webp"] {
     --art-scale: 1.165;
     --art-shift: .95%;
 }
 
-img[src$="products/8.png"] {
+img[src$="products/8.webp"] {
     --art-scale: 1.089;
     --art-shift: 1.45%;
 }
