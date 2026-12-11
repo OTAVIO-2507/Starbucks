@@ -331,49 +331,75 @@ document.addEventListener('DOMContentLoaded', function () {
     const home = document.getElementById('home');
     const visibleScenes = new Set();
 
-    // grãos e folhas extras da hero: os de trás pequenos e nítidos, os da
-    // frente grandes e desfocados (left/top em %, largura em px)
+    // grãos e folhas da hero, em três distâncias da câmera (left/top em %,
+    // largura em px, n = qual foto). Adaptado do prompt do site da Vigor:
+    // "espalha grão por grão pelo topo inteiro sem tirar o foco do pote";
+    // "o pegador tá pequeno, deixa maior, entrando cortado pela borda";
+    // "os mais perto da câmera andam mais rápido e ficam desfocados,
+    //  os do fundo quase não se mexem"
     const heroOrnaments = [
-        // perto da câmera — camada da frente, por cima do copo
-        { front: true, kind: 'bean', x: 5, y: 80, w: 66, rot: -30, d: 1, blur: 3.5 },
-        { front: true, kind: 'bean', x: 50, y: 12, w: 50, rot: 40, d: .85, blur: 2.5 },
-        { front: true, kind: 'leaf', x: 53, y: 70, w: 74, rot: 148, d: .95, blur: 3 },
-        { front: true, kind: 'bean', x: 75, y: 85, w: 44, rot: 12, d: .75, blur: 1.5 },
-        { front: true, kind: 'bean', x: 45, y: 90, w: 30, rot: -50, d: .65, blur: 1 },
-        // longe — atrás de tudo, quase parados
-        { kind: 'bean', x: 12, y: 14, w: 16, rot: 20, d: .16, opacity: .5 },
-        { kind: 'bean', x: 36, y: 17, w: 13, rot: -40, d: .14, opacity: .45 },
-        { kind: 'bean', x: 2.5, y: 50, w: 18, rot: 70, d: .2, opacity: .55 },
-        { kind: 'bean', x: 52, y: 42, w: 15, rot: 10, d: .2, opacity: .5 },
-        { kind: 'bean', x: 39, y: 84, w: 18, rot: -15, d: .22, opacity: .55 },
-        { kind: 'bean', x: 67, y: 9, w: 13, rot: 55, d: .15, opacity: .45 },
-        { kind: 'leaf', x: 27, y: 6, w: 22, rot: -120, d: .18, opacity: .35 }
+        // longe: pequenos, mais escuros, quase parados — dão profundidade
+        { layer: 'far', kind: 'bean', n: 4, x: 6, y: 14, w: 22, rot: 20, d: .14 },
+        { layer: 'far', kind: 'bean', n: 6, x: 13, y: 31, w: 18, rot: -50, d: .12 },
+        { layer: 'far', kind: 'bean', n: 8, x: 3, y: 57, w: 24, rot: 75, d: .16 },
+        { layer: 'far', kind: 'bean', n: 11, x: 10, y: 90, w: 20, rot: -20, d: .14 },
+        { layer: 'far', kind: 'bean', n: 2, x: 25, y: 11, w: 18, rot: 40, d: .12 },
+        { layer: 'far', kind: 'bean', n: 13, x: 34, y: 15, w: 22, rot: -65, d: .15 },
+        { layer: 'far', kind: 'bean', n: 5, x: 41, y: 14, w: 17, rot: 15, d: .12 },
+        { layer: 'far', kind: 'bean', n: 10, x: 51, y: 22, w: 21, rot: 110, d: .16 },
+        { layer: 'far', kind: 'bean', n: 14, x: 52, y: 47, w: 19, rot: -30, d: .14 },
+        { layer: 'far', kind: 'bean', n: 3, x: 49, y: 64, w: 23, rot: 60, d: .18 },
+        { layer: 'far', kind: 'bean', n: 9, x: 38, y: 87, w: 20, rot: -80, d: .15 },
+        { layer: 'far', kind: 'bean', n: 7, x: 26, y: 95, w: 18, rot: 30, d: .12 },
+        { layer: 'far', kind: 'bean', n: 12, x: 58, y: 15, w: 18, rot: -10, d: .13 },
+        { layer: 'far', kind: 'bean', n: 1, x: 84, y: 12, w: 16, rot: 85, d: .12 },
+        { layer: 'far', kind: 'bean', n: 6, x: 72, y: 95, w: 20, rot: -45, d: .15 },
+        { layer: 'far', kind: 'bean', n: 11, x: 95, y: 38, w: 22, rot: 50, d: .16 },
+        { layer: 'far', kind: 'bean', n: 4, x: 90, y: 66, w: 18, rot: -70, d: .14 },
+        // meio: nítidos, no plano do copo
+        { layer: 'mid', kind: 'bean', n: 1, x: 2, y: 70, w: 50, rot: -25, d: .5 },
+        { layer: 'mid', kind: 'bean', n: 7, x: 49, y: 32, w: 40, rot: 35, d: .45 },
+        { layer: 'mid', kind: 'bean', n: 12, x: 54, y: 81, w: 52, rot: -60, d: .55 },
+        { layer: 'mid', kind: 'bean', n: 9, x: 8, y: 41, w: 36, rot: 80, d: .42 },
+        { layer: 'mid', kind: 'bean', n: 3, x: 44, y: 14, w: 34, rot: -15, d: .44 },
+        { layer: 'mid', kind: 'bean', n: 13, x: 97, y: 21, w: 42, rot: 25, d: .5 },
+        { layer: 'mid', kind: 'leaf', n: 4, x: 53, y: 57, w: 120, rot: 20, d: .4 },
+        { layer: 'mid', kind: 'leaf', n: 9, x: 96, y: 54, w: 150, rot: -100, d: .45 },
+        { layer: 'mid', kind: 'leaf', n: 6, x: 27, y: 84, w: 130, rot: 10, d: .42 },
+        // perto da câmera: grandes, desfocados, por cima do copo; as folhas
+        // grandes entram cortadas pela borda da tela, como o pegador do mel
+        { layer: 'front', kind: 'leaf', n: 3, x: -7, y: 70, w: 400, rot: -35, d: 1, blur: 3 },
+        { layer: 'front', kind: 'leaf', n: 8, x: 89, y: -4, w: 260, rot: 150, d: .9, blur: 2.5 },
+        { layer: 'front', kind: 'bean', n: 5, x: 47, y: 15, w: 105, rot: 40, d: .9, blur: 5 },
+        { layer: 'front', kind: 'bean', n: 10, x: 60, y: 76, w: 120, rot: -20, d: 1, blur: 6 },
+        { layer: 'front', kind: 'bean', n: 2, x: 79, y: 79, w: 86, rot: 70, d: .85, blur: 4 },
+        { layer: 'front', kind: 'bean', n: 14, x: 40, y: 84, w: 74, rot: -55, d: .8, blur: 3 }
     ];
 
     function makeOrnament(o) {
-        const ns = 'http://www.w3.org/2000/svg';
-        const svg = document.createElementNS(ns, 'svg');
-        const use = document.createElementNS(ns, 'use');
-        use.setAttribute('href', o.kind === 'leaf' ? '#i-leaf' : '#i-bean');
-        svg.appendChild(use);
-        svg.setAttribute('class', o.kind + ' deco-extra');
-        svg.style.left = o.x + '%';
-        svg.style.top = o.y + '%';
-        svg.style.width = o.w + 'px';
-        svg.style.setProperty('--rot', o.rot + 'deg');
-        svg.style.setProperty('--d', o.d);
-        if (o.blur) svg.style.setProperty('--blur', o.blur + 'px');
-        if (o.opacity) svg.style.opacity = o.opacity;
+        const img = new Image();
+        img.src = 'src/images/ingredientes/' + (o.kind === 'leaf' ? 'folha' : 'grao') + '-' +
+            String(o.n).padStart(2, '0') + '.webp';
+        img.alt = '';
+        img.decoding = 'async';
+        img.setAttribute('aria-hidden', 'true');
+        img.className = o.kind + ' deco-extra is-' + o.layer;
+        img.style.left = o.x + '%';
+        img.style.top = o.y + '%';
+        img.style.width = o.w + 'px';
+        img.style.setProperty('--rot', o.rot + 'deg');
+        img.style.setProperty('--d', o.d);
+        if (o.blur) img.style.setProperty('--blur', o.blur + 'px');
         // balanços fora de fase, senão os grãos mexem todos juntos
-        svg.style.animationDelay = (-(o.x * 7 + o.y * 3) % 11) + 's';
-        return svg;
+        img.style.animationDelay = (-(o.x * 7 + o.y * 3) % 11) + 's';
+        return img;
     }
 
     if (home) {
         const back = home.querySelector('.deco');
         const front = home.querySelector('.deco-front');
         heroOrnaments.forEach(o => {
-            const parent = o.front ? front : back;
+            const parent = o.layer === 'front' ? front : back;
             if (parent) parent.appendChild(makeOrnament(o));
         });
     }

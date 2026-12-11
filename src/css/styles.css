@@ -2290,20 +2290,51 @@ footer {
     visibility: hidden;
 }
 
-/* --- grãos e folhas perto da câmera (criados pelo script) --- */
+/* --- grãos e folhas: fotos recortadas --- */
 
+/* a proporção vem da própria foto, não do desenho antigo */
+img.leaf,
+img.bean {
+    aspect-ratio: auto;
+    height: auto;
+    user-select: none;
+}
+
+/* nos ornamentos fixos das seções, a foto precisa de mais área que o
+   desenho tinha para ser lida como folha e grão */
+img.leaf {
+    scale: 2.3;
+    filter: drop-shadow(0 12px 16px rgba(6, 30, 22, .3));
+}
+
+img.bean {
+    scale: 1.4;
+    filter: drop-shadow(0 8px 12px rgba(6, 30, 22, .35));
+}
+
+/* os da hero já vêm com a largura certa do script */
+img.deco-extra {
+    scale: 1;
+}
+
+/* longe: menores, mais escuros e um pouco moles — perspectiva de ar */
+.deco .is-far {
+    filter: brightness(.62) saturate(.8) blur(.6px);
+}
+
+.deco .is-mid {
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .45));
+}
+
+/* perto da câmera: desfoque de lente e sombra mais longa, porque estão
+   mais longe da parede */
 .deco-front {
     z-index: 4;
 }
 
-/* no campo escuro a folha mint vira mancha clara; verde segura melhor */
-.deco-front .leaf {
-    color: #2f9c69;
-}
-
 .deco-front .bean,
 .deco-front .leaf {
-    filter: blur(var(--blur, 0px)) drop-shadow(0 8px 14px rgba(0, 0, 0, .35));
+    filter: blur(var(--blur, 0px)) drop-shadow(0 22px 26px rgba(0, 0, 0, .45));
 }
 
 /* --- letreiro com chantilly no rodapé --- */

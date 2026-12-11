@@ -30,6 +30,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Animações suaves de entrada e interação em CSS e JavaScript
 - Design tokens centralizados em `variables.css`
 - Parallax em camadas: grãos, folhas e o copo seguem o mouse conforme a distância da câmera — os de perto andam mais e desfocam
+- Grãos e folhas são fotos geradas no Seedream 5.5 sobre fundo azul liso e recortadas uma a uma (14 grãos e 10 folhas, 360 KB no total)
 - Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 - Copo da hero gira ao abrir a página: 97 quadros de um vídeo gerado a partir da própria foto, com o fundo recortado e desenhados num canvas por cima do PNG
