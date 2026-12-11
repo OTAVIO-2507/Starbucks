@@ -2163,6 +2163,19 @@ footer {
         calc(var(--py) * var(--d, .3) * var(--reach-y) + var(--sy) * var(--d, .3));
 }
 
+/* cada camada que anda ganha a própria camada de composição: a placa de
+   vídeo move a imagem pronta em vez de redesenhar desfoque e sombra a
+   cada quadro — é o que mantém 60 fps com o mouse em movimento */
+[data-parallax] :is(.bean, .leaf, .siren-watermark, .hero-word),
+.cup-shadow,
+.hero-fav {
+    will-change: translate;
+}
+
+.cup-3d {
+    will-change: translate, transform;
+}
+
 /* profundidade dos ornamentos que já existiam */
 .siren-watermark { --d: .08; }
 .blob { --d: .12; }
