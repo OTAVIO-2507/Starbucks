@@ -2173,16 +2173,29 @@ footer {
 }
 
 .calda-photo {
+    display: block;
+}
+
+.calda-photo {
     translate: 0 var(--art-shift, 0);
     scale: var(--art-scale, 1);
 }
 
+/* O canvas tem a altura da foto mais 420px por cima (1956 = 1536 + 420),
+   ancorado embaixo. Com contain, a escala é a mesma da foto porque as
+   duas caixas usam a altura; a normalização de arte é corrigida para a
+   caixa maior: o deslocamento em % é proporcional à altura e o centro da
+   escala é o centro da foto, que fica a 60,74% do canvas. */
 .calda-canvas {
     position: absolute;
-    inset: 0;
-    translate: 0 var(--art-shift, 0);
+    inset: auto 0 0 0;
+    height: calc(100% * 1956 / 1536);
+    aspect-ratio: auto;
+    transform-origin: 50% 60.74%;
+    translate: 0 calc(var(--art-shift, 0%) * 1536 / 1956);
     scale: var(--art-scale, 1);
     visibility: hidden;
+    pointer-events: none;
 }
 
 /* com os quadros prontos, o canvas assume e a foto vira reserva */

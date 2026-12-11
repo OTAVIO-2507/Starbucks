@@ -599,8 +599,10 @@ document.addEventListener('DOMContentLoaded', function () {
        ============================================================= */
     const CALDA = {
         path: 'src/images/calda/',
-        frames: 0,      // preenchido quando os quadros existem
-        rect: [0, 0, 1024, 1536]
+        frames: 97,
+        // em pixels do PNG, já somados os 420px que o canvas tem a mais
+        // em cima para caber o fio de caramelo caindo
+        rect: [160.14, 0.41, 679.16, 1851.88]
     };
 
     const caldaTrack = document.querySelector('.calda-track');
