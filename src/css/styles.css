@@ -1170,6 +1170,7 @@ footer {
     width: 46px;
     height: 46px;
     border-radius: 50%;
+    object-fit: cover;
     border: 2px solid var(--mint-300);
     background-color: var(--white);
 }
@@ -1970,9 +1971,10 @@ footer {
     width: 66px;
     height: 66px;
     border-radius: 50%;
-    padding: 6px;
+    object-fit: cover;
     background-color: var(--white);
-    border: 1.5px solid var(--mint-200);
+    border: 3px solid var(--white);
+    box-shadow: 0 0 0 1.5px var(--mint-200);
     opacity: .55;
     transition: var(--transition-standard);
 }
@@ -1981,8 +1983,7 @@ footer {
     width: 96px;
     height: 96px;
     opacity: 1;
-    border-color: var(--green-500);
-    box-shadow: 0 14px 30px rgba(0, 112, 74, .18);
+    box-shadow: 0 0 0 2px var(--green-500), 0 14px 30px rgba(0, 112, 74, .18);
 }
 
 .testimonial-card {

@@ -33,6 +33,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Grãos e folhas são fotos geradas no Seedream 5.5 sobre fundo azul liso e recortadas uma a uma (14 grãos e 10 folhas, 360 KB no total)
 - Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
+- Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
 - Copo da hero gira ao abrir a página: 97 quadros de um vídeo gerado a partir da própria foto, com o fundo recortado e desenhados num canvas por cima do PNG
 
 ## Decisões de projeto
