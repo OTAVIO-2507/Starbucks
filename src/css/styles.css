@@ -2138,6 +2138,157 @@ footer {
     font-size: .88rem;
 }
 
+/* ===================== PROFUNDIDADE (parallax) =================
+   Cada faixa com [data-parallax] recebe do script três variáveis:
+     --px, --py  posição do mouse na tela, de -1 a 1, já suavizada
+     --sy        quanto a faixa está fora do seu ponto de repouso (px)
+
+   Cada ornamento diz a que distância está da câmera com --d:
+   0 é a parede do fundo e não mexe; 1 é colado na lente. Quem está
+   perto anda mais e desfoca; quem está longe quase não sai do lugar.
+   Tudo usa a propriedade translate, que soma com o transform das
+   animações de balanço (sway) em vez de brigar com ele. */
+
+[data-parallax] {
+    --px: 0;
+    --py: 0;
+    --sy: 0px;
+    --reach-x: 70px;
+    --reach-y: 46px;
+}
+
+[data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img, .berry-image, .origin-image) {
+    translate:
+        calc(var(--px) * var(--d, .3) * var(--reach-x))
+        calc(var(--py) * var(--d, .3) * var(--reach-y) + var(--sy) * var(--d, .3));
+}
+
+/* profundidade dos ornamentos que já existiam */
+.siren-watermark { --d: .08; }
+.blob { --d: .12; }
+.hero-word { --d: .16; }
+.leaf { --d: .45; }
+.bean { --d: .55; }
+.bean-hero-2,
+.bean-hero-3 { --d: .3; }
+.spotlight-visual>img,
+.berry-image,
+.origin-image { --d: .22; }
+.leaf-sp-1,
+.bean-sp-1 { --d: .8; }
+
+/* --- copo da hero: camadas --- */
+
+.cup-3d {
+    --cup-d: .34;
+    position: relative;
+    z-index: 1;
+    translate:
+        calc(var(--px) * var(--cup-d) * var(--reach-x))
+        calc(var(--py) * var(--cup-d) * var(--reach-y));
+    /* poucos graus: o PNG é plano, inclinar demais denuncia o truque */
+    transform: perspective(1100px) rotateY(calc(var(--px) * 9deg)) rotateX(calc(var(--py) * -6deg));
+}
+
+/* o favorito anda junto com o copo, senão descola da borda dele */
+.hero-fav {
+    translate:
+        calc(var(--px) * .34 * var(--reach-x))
+        calc(var(--py) * .34 * var(--reach-y));
+}
+
+/* brilho: uma cópia clara do copo, visível só numa faixa diagonal que
+   corre no sentido oposto ao mouse, como luz batendo no plástico */
+.cup-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    filter: brightness(1.9) saturate(.35);
+    mix-blend-mode: screen;
+    opacity: .55;
+    --sheen-x: calc(50% - var(--px) * 30%);
+    -webkit-mask-image: linear-gradient(112deg, transparent calc(var(--sheen-x) - 13%), #000 var(--sheen-x), transparent calc(var(--sheen-x) + 13%));
+    mask-image: linear-gradient(112deg, transparent calc(var(--sheen-x) - 13%), #000 var(--sheen-x), transparent calc(var(--sheen-x) + 13%));
+}
+
+/* sombra projetada no painel verde. A luz está longe, então a sombra
+   anda só 1/4 do que o copo anda — é essa diferença que dá a sensação
+   de espaço entre o copo e a parede */
+.cup-shadow {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    filter: brightness(0) blur(12px);
+    opacity: .5;
+    translate:
+        calc(var(--px) * .34 * .25 * var(--reach-x) + 13%)
+        calc(var(--py) * .34 * .25 * var(--reach-y) + 6%);
+}
+
+/* com a sombra na parede, a sombra própria do copo fica só de contato */
+.cup-3d>.home-image:not(.cup-sheen) {
+    filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
+}
+
+/* --- grãos e folhas perto da câmera (criados pelo script) --- */
+
+.deco-front {
+    z-index: 4;
+}
+
+/* no campo escuro a folha mint vira mancha clara; verde segura melhor */
+.deco-front .leaf {
+    color: #2f9c69;
+}
+
+.deco-front .bean,
+.deco-front .leaf {
+    filter: blur(var(--blur, 0px)) drop-shadow(0 8px 14px rgba(0, 0, 0, .35));
+}
+
+/* --- letreiro com chantilly no rodapé --- */
+
+.wordmark {
+    position: relative;
+    z-index: 2;
+    max-width: var(--maxw);
+    margin: 0 auto clamp(44px, 6vw, 80px);
+}
+
+.wordmark-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.wordmark-text {
+    font-family: 'Archivo', system-ui, sans-serif;
+    font-weight: 900;
+    font-size: 228px;
+    letter-spacing: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    [data-parallax] :is(.bean, .leaf, .blob, .siren-watermark, .hero-word, .spotlight-visual>img, .berry-image, .origin-image),
+    .cup-3d,
+    .hero-fav,
+    .cup-shadow {
+        translate: none;
+    }
+
+    .cup-3d {
+        transform: none;
+    }
+
+    .cup-shadow {
+        translate: 13% 6%;
+    }
+}
+
 /* ======================= RESPONSIVO ============================= */
 
 @media (min-width: 768px) {
@@ -2177,6 +2328,12 @@ footer {
 }
 
 @media (max-width: 1239px) {
+
+    /* empilhado, os grãos extras cairiam em cima do texto */
+    .deco-front,
+    .deco-extra {
+        display: none;
+    }
 
     /* empilhado: o painel vira um bloco no topo, o copo pousa sobre ele
        e o conteúdo desce para o campo escuro */

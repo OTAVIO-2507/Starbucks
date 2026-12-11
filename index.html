@@ -74,7 +74,7 @@
     <!--MAIN-->
     <main id="container">
         <!--HOME-->
-        <section id="home" class="band band--dark">
+        <section id="home" class="band band--dark" data-parallax>
             <!--painel verde arredondado: a metade clara da composição-->
             <div class="hero-panel" aria-hidden="true"></div>
 
@@ -151,14 +151,26 @@
                 </div>
 
                 <div class="home-visual" data-reveal>
-                    <img src="src/images/products/7.png" alt="Refresco tropical gelado com chantilly"
-                        class="home-image" width="1024" height="1536">
+                    <!--sombra na parede verde: anda 1/4 do que o copo anda (luz distante)-->
+                    <img src="src/images/products/7.png" alt="" class="home-image cup-shadow" data-cup-layer
+                        width="1024" height="1536" aria-hidden="true">
+                    <!--o copo inclina em 3D com o mouse; o brilho é uma cópia clara recortada pelo próprio copo-->
+                    <div class="cup-3d">
+                        <img src="src/images/products/7.png" alt="Refresco tropical gelado com chantilly"
+                            class="home-image" data-cup-layer width="1024" height="1536">
+                        <img src="src/images/products/7.png" alt="" class="home-image cup-sheen" data-cup-layer
+                            width="1024" height="1536" aria-hidden="true">
+                    </div>
                     <button type="button" class="hero-fav" aria-pressed="false"
                         aria-label="Salvar Tropical nos favoritos">
                         <i class="fa-solid fa-heart" aria-hidden="true"></i>
                     </button>
                 </div>
             </div>
+
+            <!--grãos e folhas perto da câmera: maiores, desfocados e na frente do copo.
+                preenchido pelo script; sem JS a hero continua só com os grãos de fundo-->
+            <div class="deco deco-front" aria-hidden="true"></div>
 
             <div class="hero-arrows">
                 <button type="button" class="hero-arrow" data-dir="-1" aria-label="Bebida anterior">
@@ -171,7 +183,7 @@
         </section>
 
         <!--HIGHLIGHT / LOJA-->
-        <section id="highlight" class="band band--white seam-up">
+        <section id="highlight" class="band band--white seam-up" data-parallax>
             <div class="deco" aria-hidden="true">
                 <span class="blob blob-hi-a"></span>
                 <span class="blob blob-hi-b"></span>
@@ -278,7 +290,7 @@
         </section>
 
         <!--SABORES: linha de frutas vermelhas-->
-        <section id="sabores" class="band band--green band--berry seam-down">
+        <section id="sabores" class="band band--green band--berry seam-down" data-parallax>
             <div class="deco" aria-hidden="true">
                 <span class="berry-glow"></span>
                 <span class="blob blob-ab-a"></span>
@@ -327,7 +339,7 @@
         </section>
 
         <!--PRODUCTS-->
-        <section id="products" class="band band--mint seam-up">
+        <section id="products" class="band band--mint seam-up" data-parallax>
             <div class="deco" aria-hidden="true">
                 <span class="blob blob-pr-a"></span>
                 <span class="blob blob-pr-b"></span>
@@ -423,7 +435,7 @@
         </section>
 
         <!--GRÃOS: seleção, da fazenda à xícara-->
-        <section id="graos" class="band band--green band--origin seam-down">
+        <section id="graos" class="band band--green band--origin seam-down" data-parallax>
             <div class="deco" aria-hidden="true">
                 <span class="origin-glow"></span>
                 <span class="blob blob-fe-a"></span>
@@ -475,7 +487,7 @@
         </section>
 
         <!--TESTIMONIALS / CLUBE-->
-        <section id="testimonials-new" class="band band--white seam-up">
+        <section id="testimonials-new" class="band band--white seam-up" data-parallax>
             <div class="deco" aria-hidden="true">
                 <img src="src/images/logo-web.png" alt="" class="siren-watermark siren-pale" width="3500" height="3500">
                 <span class="blob blob-te-a"></span>
@@ -520,6 +532,49 @@
 
     <!--FOOTER-->
     <footer class="seam-down">
+        <!--letreiro com chantilly: o creme cobre o alto das letras e escorre
+            conforme a rolagem chega ao fim da página. Gotas e borda vêm do script-->
+        <div class="wordmark" aria-hidden="true">
+            <svg class="wordmark-svg" viewBox="0 0 1200 250" preserveAspectRatio="xMidYMid meet">
+                <defs>
+                    <!--goo: desfoca e endurece o alfa, fundindo gotas e borda num só creme-->
+                    <filter id="wm-goo" x="-5%" y="-20%" width="110%" height="160%">
+                        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+                        <feColorMatrix in="blur" mode="matrix"
+                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10" />
+                    </filter>
+                    <filter id="wm-depth" x="-5%" y="-20%" width="110%" height="160%">
+                        <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#06130f" flood-opacity=".45" />
+                    </filter>
+                    <!--o creme só existe sobre as letras: o traço engorda a máscara
+                        para o creme transbordar um pouco das bordas, como cobertura de verdade-->
+                    <mask id="wm-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="250">
+                        <text class="wordmark-text" x="600" y="226" text-anchor="middle" textLength="1170"
+                            lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="12"
+                            stroke-linejoin="round">STARBUCKS</text>
+                    </mask>
+                    <linearGradient id="wm-cream" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="240">
+                        <stop offset="0" stop-color="#fffdf8" />
+                        <stop offset=".55" stop-color="#fbf3e6" />
+                        <stop offset="1" stop-color="#efe0c8" />
+                    </linearGradient>
+                    <linearGradient id="wm-letter" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#0f8a5c" />
+                        <stop offset="1" stop-color="#00613f" />
+                    </linearGradient>
+                </defs>
+
+                <text class="wordmark-text" x="600" y="226" text-anchor="middle" textLength="1170"
+                    lengthAdjust="spacingAndGlyphs" fill="url(#wm-letter)">STARBUCKS</text>
+
+                <g filter="url(#wm-depth)">
+                    <g mask="url(#wm-mask)">
+                        <g class="wordmark-cream" filter="url(#wm-goo)" fill="url(#wm-cream)"></g>
+                    </g>
+                </g>
+            </svg>
+        </div>
+
         <div class="band-inner footer-inner">
             <a href="#home" class="footer-brand" aria-label="Starbucks — voltar ao topo">
                 <img src="src/images/logo-web.png" alt="" width="3500" height="3500" loading="lazy">
