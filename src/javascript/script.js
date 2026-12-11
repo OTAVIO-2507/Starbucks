@@ -281,9 +281,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function pointerStep() {
         pointerFrame = 0;
-        // aproxima 9% por quadro: o ornamento chega atrasado, com peso
-        currentX += (targetX - currentX) * 0.09;
-        currentY += (targetY - currentY) * 0.09;
+        // aproxima 14% por quadro: segue o mouse de perto, mas ainda com peso
+        currentX += (targetX - currentX) * 0.14;
+        currentY += (targetY - currentY) * 0.14;
         if (Math.abs(targetX - currentX) < 0.0008 && Math.abs(targetY - currentY) < 0.0008) {
             currentX = targetX;
             currentY = targetY;
