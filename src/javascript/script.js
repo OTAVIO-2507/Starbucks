@@ -122,7 +122,9 @@ document.addEventListener('DOMContentLoaded', function () {
         slide: 0,                       // Tropical
         path: 'src/images/spin/tropical/',
         frames: 97,
-        fps: 24,
+        // o vídeo tem 4 s a 24 fps; tocado em 2,8 s com aceleração ele
+        // começa e termina suave e passa rápido pelo meio, como um giro de mão
+        duration: 2800,
         // onde o recorte dos quadros cai, em pixels do PNG original
         rect: [199.3, 232.76, 621.51, 1020.11]
     };
@@ -143,7 +145,10 @@ document.addEventListener('DOMContentLoaded', function () {
                 const img = new Image();
                 img.decoding = 'async';
                 img.src = SPIN.path + String(i).padStart(3, '0') + '.webp';
-                jobs.push(img.decode().then(() => img));
+                // ImageBitmap já fica decodificado e pronto para a placa de vídeo:
+                // nada de decodificar imagem no meio da animação
+                jobs.push(img.decode().then(() =>
+                    window.createImageBitmap ? createImageBitmap(img) : img));
             }
             spinLoading = Promise.all(jobs);
         }
@@ -171,21 +176,37 @@ document.addEventListener('DOMContentLoaded', function () {
             spinCtx.imageSmoothingQuality = 'high';
 
             const [x, y, w, h] = SPIN.rect;
+            const last = frames.length - 1;
             const start = performance.now();
-            let shown = -1;
+            let first = true;
+
+            // senoide: devagar nas pontas, rápido no meio
+            const ease = t => 0.5 - Math.cos(Math.PI * t) / 2;
 
             const tick = (now) => {
-                const i = Math.floor((now - start) / 1000 * SPIN.fps);
-                if (i >= frames.length) {
+                const t = Math.min(1, (now - start) / SPIN.duration);
+                if (t >= 1) {
                     stopSpin();
                     return;
                 }
-                if (i !== shown) {
-                    spinCtx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
-                    spinCtx.drawImage(frames[i], x, y, w, h);
-                    // só troca a foto pelo canvas depois do primeiro quadro desenhado
-                    if (shown === -1) spinStage.classList.add('is-spinning');
-                    shown = i;
+                // posição "entre" dois quadros: a 60 Hz a tela pede mais
+                // imagens do que o vídeo tem, então o quadro seguinte entra
+                // por cima com a fração que falta — some o efeito de picote
+                const pos = ease(t) * last;
+                const i = Math.floor(pos);
+                const mix = pos - i;
+                spinCtx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
+                spinCtx.globalAlpha = 1;
+                spinCtx.drawImage(frames[i], x, y, w, h);
+                if (mix > 0.02 && i < last) {
+                    spinCtx.globalAlpha = mix;
+                    spinCtx.drawImage(frames[i + 1], x, y, w, h);
+                    spinCtx.globalAlpha = 1;
+                }
+                // só troca a foto pelo canvas depois do primeiro quadro desenhado
+                if (first) {
+                    spinStage.classList.add('is-spinning');
+                    first = false;
                 }
                 spinFrame = requestAnimationFrame(tick);
             };
