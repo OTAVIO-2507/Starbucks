@@ -29,6 +29,10 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Seção institucional com fundo e composição próprios
 - Animações suaves de entrada e interação em CSS e JavaScript
 - Design tokens centralizados em `variables.css`
+- Parallax em camadas: grãos, folhas e o copo seguem o mouse conforme a distância da câmera — os de perto andam mais e desfocam
+- Grãos e folhas são fotos geradas no Seedream 5.5 sobre fundo azul liso e recortadas uma a uma (14 grãos e 10 folhas, 360 KB no total)
+- Copo da hero com inclinação 3D, brilho que corre pelo plástico e sombra projetada no painel verde
+- Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 
 ## Decisões de projeto
 
@@ -40,6 +44,10 @@ Algumas escolhas que não são óbvias pelo código:
 
 **A revelação acontece uma vez e o observador se desliga.** Cada elemento com `data-reveal` recebe a classe e sai do `IntersectionObserver` na mesma chamada — quem já apareceu não volta a ser observado, e nada é reescondido ao rolar de volta.
 
+**Profundidade é uma variável, não uma animação por elemento.** O script só publica a posição do mouse e da rolagem (`--px`, `--py`, `--sy`) nas faixas visíveis; cada ornamento declara a própria distância da câmera em `--d` e o CSS faz a conta. Tudo anda pela propriedade `translate`, que soma com o balanço das folhas e grãos em vez de sobrescrevê-lo. A sombra do copo anda só 1/4 do que o copo anda — a diferença entre os dois é o que separa o copo da parede.
+
+**O chantilly é um filtro, não uma imagem.** Faixa e gotas são formas SVG simples; o filtro "goo" (desfoque + limiar de alfa) as funde num líquido só, e a máscara das letras limita o creme ao letreiro. A rolagem só muda a altura das gotas.
+
 **O conteúdo não depende de JavaScript para existir.** Um bloco `<noscript>` força `[data-reveal] { opacity: 1 }`, e navegadores sem `IntersectionObserver` caem em `revealAll()`. Sem essas duas saídas, a animação de entrada viraria uma página em branco no primeiro cenário em que o script não rodasse.
 
 ## Tecnologias
@@ -49,7 +57,7 @@ Algumas escolhas que não são óbvias pelo código:
 | HTML5 | Estrutura semântica da página |
 | CSS3 | Variáveis de design, media queries e animações customizadas |
 | JavaScript | Interações da navbar e animações |
-| Google Fonts | Tipografia da página |
+| Google Fonts | Poppins (títulos em itálico pesado e texto) e Caveat Brush (subtítulos em pincel) |
 
 ## Como executar
 

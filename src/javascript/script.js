@@ -51,6 +51,10 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // efeitos que dependem da rolagem se registram aqui, para continuar
+    // existindo um só ouvinte de scroll na página
+    const scrollHooks = [];
+
     function onScroll() {
         header.classList.toggle('scrolled', window.scrollY > 40);
 
@@ -61,6 +65,9 @@ document.addEventListener('DOMContentLoaded', function () {
             if (section.offsetTop <= line) current = section;
         }
         if (current) setActiveMenuItem(current.id);
+
+        // os efeitos de profundidade leem a rolagem no mesmo quadro
+        scrollHooks.forEach(hook => hook());
     }
 
     let ticking = false;
@@ -115,7 +122,9 @@ document.addEventListener('DOMContentLoaded', function () {
         { img: 'src/images/products/2.png', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
     ];
 
-    const heroImage = document.querySelector('.home-image');
+    // o copo principal; sombra e brilho são cópias que seguem a mesma bebida
+    const heroImage = document.querySelector('.cup-3d .home-image');
+    const heroLayers = Array.from(document.querySelectorAll('[data-cup-layer]'));
     const heroThumbs = Array.from(document.querySelectorAll('.hero-thumb'));
     const heroWords = Array.from(document.querySelectorAll('.hero-word span'));
     const heroStatus = document.querySelector('[role="status"]');
@@ -126,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function () {
         heroIndex = (index + heroSlides.length) % heroSlides.length;
         const slide = heroSlides[heroIndex];
 
-        heroImage.src = slide.img;
+        heroLayers.forEach(layer => { layer.src = slide.img; });
         heroImage.alt = slide.alt;
         heroWords.forEach(word => { word.textContent = slide.nome; });
         heroThumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === heroIndex));
@@ -138,9 +147,9 @@ document.addEventListener('DOMContentLoaded', function () {
         heroStatus.textContent = slide.nome;
 
         // reinicia a entrada do copo para dar peso à troca
-        heroImage.classList.remove('is-swapping');
+        heroLayers.forEach(layer => layer.classList.remove('is-swapping'));
         void heroImage.offsetWidth;
-        heroImage.classList.add('is-swapping');
+        heroLayers.forEach(layer => layer.classList.add('is-swapping'));
     }
 
     if (heroImage && heroThumbs.length) {
@@ -197,4 +206,267 @@ document.addEventListener('DOMContentLoaded', function () {
             document.querySelector('.menu-filters .filter-btn').focus();
         });
     }
+
+    /* =============================================================
+       PROFUNDIDADE
+       O mouse e a rolagem viram três variáveis por faixa (--px, --py,
+       --sy); o CSS decide quanto cada camada anda com elas. Só as
+       faixas visíveis são atualizadas, e o laço de animação só roda
+       enquanto o movimento suavizado ainda não chegou ao alvo.
+       ============================================================= */
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const scenes = Array.from(document.querySelectorAll('[data-parallax]'));
+    const home = document.getElementById('home');
+    const visibleScenes = new Set();
+
+    // grãos e folhas da hero, em três distâncias da câmera (left/top em %,
+    // largura em px, n = qual foto). Adaptado do prompt do site da Vigor:
+    // "espalha grão por grão pelo topo inteiro sem tirar o foco do pote";
+    // "o pegador tá pequeno, deixa maior, entrando cortado pela borda";
+    // "os mais perto da câmera andam mais rápido e ficam desfocados,
+    //  os do fundo quase não se mexem"
+    const heroOrnaments = [
+        // longe: pequenos, mais escuros, quase parados — dão profundidade
+        { layer: 'far', kind: 'bean', n: 4, x: 6, y: 14, w: 22, rot: 20, d: .14 },
+        { layer: 'far', kind: 'bean', n: 6, x: 13, y: 31, w: 18, rot: -50, d: .12 },
+        { layer: 'far', kind: 'bean', n: 8, x: 3, y: 57, w: 24, rot: 75, d: .16 },
+        { layer: 'far', kind: 'bean', n: 11, x: 10, y: 90, w: 20, rot: -20, d: .14 },
+        { layer: 'far', kind: 'bean', n: 2, x: 25, y: 11, w: 18, rot: 40, d: .12 },
+        { layer: 'far', kind: 'bean', n: 13, x: 34, y: 15, w: 22, rot: -65, d: .15 },
+        { layer: 'far', kind: 'bean', n: 5, x: 41, y: 14, w: 17, rot: 15, d: .12 },
+        { layer: 'far', kind: 'bean', n: 10, x: 51, y: 22, w: 21, rot: 110, d: .16 },
+        { layer: 'far', kind: 'bean', n: 14, x: 52, y: 47, w: 19, rot: -30, d: .14 },
+        { layer: 'far', kind: 'bean', n: 3, x: 49, y: 64, w: 23, rot: 60, d: .18 },
+        { layer: 'far', kind: 'bean', n: 9, x: 38, y: 87, w: 20, rot: -80, d: .15 },
+        { layer: 'far', kind: 'bean', n: 7, x: 26, y: 95, w: 18, rot: 30, d: .12 },
+        { layer: 'far', kind: 'bean', n: 12, x: 58, y: 15, w: 18, rot: -10, d: .13 },
+        { layer: 'far', kind: 'bean', n: 1, x: 84, y: 12, w: 16, rot: 85, d: .12 },
+        { layer: 'far', kind: 'bean', n: 6, x: 72, y: 95, w: 20, rot: -45, d: .15 },
+        { layer: 'far', kind: 'bean', n: 11, x: 95, y: 38, w: 22, rot: 50, d: .16 },
+        { layer: 'far', kind: 'bean', n: 4, x: 90, y: 66, w: 18, rot: -70, d: .14 },
+        // meio: nítidos, no plano do copo
+        { layer: 'mid', kind: 'bean', n: 1, x: 2, y: 70, w: 50, rot: -25, d: .5 },
+        { layer: 'mid', kind: 'bean', n: 7, x: 49, y: 32, w: 40, rot: 35, d: .45 },
+        { layer: 'mid', kind: 'bean', n: 12, x: 54, y: 81, w: 52, rot: -60, d: .55 },
+        { layer: 'mid', kind: 'bean', n: 9, x: 8, y: 41, w: 36, rot: 80, d: .42 },
+        { layer: 'mid', kind: 'bean', n: 3, x: 44, y: 14, w: 34, rot: -15, d: .44 },
+        { layer: 'mid', kind: 'bean', n: 13, x: 97, y: 21, w: 42, rot: 25, d: .5 },
+        { layer: 'mid', kind: 'leaf', n: 4, x: 53, y: 57, w: 120, rot: 20, d: .4 },
+        { layer: 'mid', kind: 'leaf', n: 9, x: 96, y: 54, w: 150, rot: -100, d: .45 },
+        // perto da câmera: grandes, desfocados, por cima do copo; as folhas
+        // grandes entram cortadas pela borda da tela, como o pegador do mel
+        { layer: 'front', kind: 'leaf', n: 3, edge: 'left', y: 66, w: 380, rot: -35, d: 1, blur: 3 },
+        { layer: 'front', kind: 'leaf', n: 1, x: 44, y: 78, w: 330, rot: 18, d: .95, blur: 3.5 },
+        { layer: 'front', kind: 'leaf', n: 8, x: 89, y: -4, w: 260, rot: 150, d: .9, blur: 2.5 },
+        { layer: 'front', kind: 'bean', n: 5, x: 47, y: 15, w: 105, rot: 40, d: .9, blur: 5 },
+        { layer: 'front', kind: 'bean', n: 10, x: 60, y: 76, w: 120, rot: -20, d: 1, blur: 6 },
+        { layer: 'front', kind: 'bean', n: 2, x: 79, y: 79, w: 86, rot: 70, d: .85, blur: 4 },
+        { layer: 'front', kind: 'bean', n: 14, x: 40, y: 84, w: 74, rot: -55, d: .8, blur: 3 }
+    ];
+
+    function makeOrnament(o) {
+        const img = new Image();
+        img.src = 'src/images/ingredientes/' + (o.kind === 'leaf' ? 'folha' : 'grao') + '-' +
+            String(o.n).padStart(2, '0') + '.webp';
+        img.alt = '';
+        img.decoding = 'async';
+        img.setAttribute('aria-hidden', 'true');
+        img.className = o.kind + ' deco-extra is-' + o.layer;
+        // edge: presa ao começo da coluna de texto, nunca por cima dela
+        if (o.edge) img.classList.add('is-edge-' + o.edge);
+        else img.style.left = o.x + '%';
+        img.style.top = o.y + '%';
+        // as larguras foram medidas numa tela de 1920px; em telas menores os
+        // ornamentos encolhem na mesma proporção, sem invadir texto e botões
+        img.style.width = 'min(' + o.w + 'px, ' + (o.w / 19.2).toFixed(2) + 'vw)';
+        img.style.setProperty('--rot', o.rot + 'deg');
+        img.style.setProperty('--d', o.d);
+        if (o.blur) img.style.setProperty('--blur', o.blur + 'px');
+        // balanços fora de fase, senão os grãos mexem todos juntos
+        img.style.animationDelay = (-((o.x || 0) * 7 + o.y * 3) % 11) + 's';
+        return img;
+    }
+
+    if (home) {
+        const back = home.querySelector('.deco');
+        const front = home.querySelector('.deco-front');
+        heroOrnaments.forEach(o => {
+            const parent = o.layer === 'front' ? front : back;
+            if (parent) parent.appendChild(makeOrnament(o));
+        });
+    }
+
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+    let pointerFrame = 0;
+
+    function writePointer() {
+        const x = currentX.toFixed(4);
+        const y = currentY.toFixed(4);
+        visibleScenes.forEach(scene => {
+            scene.style.setProperty('--px', x);
+            scene.style.setProperty('--py', y);
+        });
+    }
+
+    function pointerStep() {
+        pointerFrame = 0;
+        // aproxima 14% por quadro: segue o mouse de perto, mas ainda com peso
+        currentX += (targetX - currentX) * 0.14;
+        currentY += (targetY - currentY) * 0.14;
+        if (Math.abs(targetX - currentX) < 0.0008 && Math.abs(targetY - currentY) < 0.0008) {
+            currentX = targetX;
+            currentY = targetY;
+        } else {
+            pointerFrame = requestAnimationFrame(pointerStep);
+        }
+        writePointer();
+    }
+
+    function kickPointer() {
+        if (!pointerFrame) pointerFrame = requestAnimationFrame(pointerStep);
+    }
+
+    function depthScroll() {
+        if (reduceMotion.matches) return;
+        const vh = window.innerHeight;
+        visibleScenes.forEach(scene => {
+            const rect = scene.getBoundingClientRect();
+            // a hero repousa no topo da página; as outras, centradas na tela
+            const offset = scene === home
+                ? rect.top * 0.35
+                : (rect.top + rect.height / 2 - vh / 2) * 0.12;
+            scene.style.setProperty('--sy', offset.toFixed(1) + 'px');
+        });
+    }
+
+    if ('IntersectionObserver' in window && scenes.length) {
+        const sceneObserver = new IntersectionObserver(entries => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    visibleScenes.add(entry.target);
+                } else {
+                    visibleScenes.delete(entry.target);
+                }
+            });
+            depthScroll();
+            writePointer();
+        }, { rootMargin: '120px 0px' });
+
+        scenes.forEach(scene => sceneObserver.observe(scene));
+        scrollHooks.push(depthScroll);
+
+        window.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || reduceMotion.matches || !finePointer.matches) return;
+            targetX = (e.clientX / window.innerWidth) * 2 - 1;
+            targetY = (e.clientY / window.innerHeight) * 2 - 1;
+            kickPointer();
+        }, { passive: true });
+
+        // mouse saiu da janela: tudo volta devagar para o lugar
+        document.documentElement.addEventListener('mouseleave', () => {
+            targetX = 0;
+            targetY = 0;
+            kickPointer();
+        });
+    }
+
+    /* =============================================================
+       LETREIRO COM CHANTILLY
+       O creme é uma faixa no alto das letras mais gotas que descem.
+       Tudo passa pelo filtro "goo" (que funde as formas num líquido
+       só) e pela máscara das letras (o creme só existe sobre elas).
+       A rolagem até o fim da página decide o tamanho das gotas.
+       ============================================================= */
+    const wordmark = document.querySelector('.wordmark');
+    const cream = document.querySelector('.wordmark-cream');
+
+    if (wordmark && cream) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const CAP_TOP = 62;        // topo das maiúsculas no viewBox
+        const BASELINE = 226;      // linha de base do texto
+        const COAT = CAP_TOP + 20; // até onde o creme cobre sem escorrer
+
+        // gerador fixo: o creme escorre igual em toda visita
+        let seed = 2507;
+        const rand = () => {
+            seed = (seed * 1664525 + 1013904223) % 4294967296;
+            return seed / 4294967296;
+        };
+
+        const band = document.createElementNS(ns, 'rect');
+        band.setAttribute('x', 0);
+        band.setAttribute('y', 0);
+        band.setAttribute('width', 1200);
+        band.setAttribute('height', COAT);
+        cream.appendChild(band);
+
+        // borda ondulada: bolinhas na linha do creme que o goo funde
+        for (let x = 4; x < 1200; x += 13 + rand() * 9) {
+            const c = document.createElementNS(ns, 'circle');
+            c.setAttribute('cx', x.toFixed(1));
+            c.setAttribute('cy', (COAT - 2 + rand() * 6).toFixed(1));
+            c.setAttribute('r', (6 + rand() * 9).toFixed(1));
+            cream.appendChild(c);
+        }
+
+        const drips = [];
+        // poucas gotas, a maioria curta: o nome precisa continuar legível
+        for (let i = 0; i < 30; i++) {
+            const x = 8 + rand() * 1184;
+            const w = 7 + rand() * 7;
+            const max = 14 + Math.pow(rand(), 1.7) * (BASELINE - COAT - 34);
+            const delay = rand() * 0.4;
+            const body = document.createElementNS(ns, 'rect');
+            const tip = document.createElementNS(ns, 'circle');
+            body.setAttribute('x', (x - w / 2).toFixed(1));
+            body.setAttribute('y', COAT - 8);
+            body.setAttribute('width', w.toFixed(1));
+            body.setAttribute('rx', (w / 2).toFixed(1));
+            tip.setAttribute('cx', x.toFixed(1));
+            tip.setAttribute('r', (w * 0.64).toFixed(1));
+            cream.appendChild(body);
+            cream.appendChild(tip);
+            drips.push({ body, tip, max, delay });
+        }
+
+        let lastProgress = -1;
+
+        function drawCream(progress) {
+            if (Math.abs(progress - lastProgress) < 0.002) return;
+            lastProgress = progress;
+            drips.forEach(d => {
+                const t = Math.min(1, Math.max(0, (progress - d.delay) / (1 - d.delay)));
+                // sai devagar, ganha velocidade e assenta: como creme pesado
+                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                const len = 6 + (d.max - 6) * eased;
+                d.body.setAttribute('height', (len + 8).toFixed(1));
+                d.tip.setAttribute('cy', (COAT + len - 2).toFixed(1));
+            });
+        }
+
+        function wordmarkScroll() {
+            if (reduceMotion.matches) {
+                drawCream(1);
+                return;
+            }
+            const rect = wordmark.getBoundingClientRect();
+            const vh = window.innerHeight;
+            if (rect.top > vh) {
+                drawCream(0);
+                return;
+            }
+            // começa quando o letreiro entra pela base da tela e termina
+            // no fim da página — a rolagem que sobra é o tempo do creme
+            const start = rect.top + window.scrollY - vh + rect.height * 0.25;
+            const end = document.documentElement.scrollHeight - vh;
+            const span = Math.max(1, end - start);
+            drawCream(Math.min(1, Math.max(0, (window.scrollY - start) / span)));
+        }
+
+        scrollHooks.push(wordmarkScroll);
+        wordmarkScroll();
+    }
+
+    onScroll();
 });
