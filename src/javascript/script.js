@@ -222,12 +222,17 @@ document.addEventListener('DOMContentLoaded', function () {
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
     const heroSlides = [
-        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly' },
-        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas' },
-        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda' },
-        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly' },
-        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly' }
+        // field: o campo escuro da hero; panel: o painel atrás do copo.
+        // Cada bebida pinta a hero com a própria cor, como a troca de sabor
+        // do site conceito da Vigor
+        { img: 'src/images/products/7.webp', nome: 'Tropical', alt: 'Refresco tropical gelado com chantilly', field: '#1f0d0a', panel: '#e4572e' },
+        { img: 'src/images/products/1.webp', nome: 'Chocolate', alt: 'Bebida gelada de chocolate com chantilly e raspas', field: '#170e0a', panel: '#7a4a32' },
+        { img: 'src/images/products/4.webp', nome: 'Manga', alt: 'Bebida gelada de manga com chantilly e calda', field: '#1d1306', panel: '#e9a11b' },
+        { img: 'src/images/products/5.webp', nome: 'Matcha', alt: 'Bebida gelada de matcha com chantilly', field: '#0b1e19', panel: '#0f9d63' },
+        { img: 'src/images/products/2.webp', nome: 'Morango', alt: 'Bebida gelada de morango com chantilly', field: '#200b12', panel: '#df4f7c' }
     ];
+
+    const heroSection = document.getElementById('home');
 
     // o copo principal; sombra e brilho são cópias que seguem a mesma bebida
     const heroImage = document.querySelector('.cup-3d .home-image');
@@ -245,6 +250,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         heroLayers.forEach(layer => { layer.src = slide.img; });
         heroImage.alt = slide.alt;
+
+        if (heroSection) {
+            heroSection.style.setProperty('--hero-field', slide.field);
+            heroSection.style.setProperty('--hero-panel', slide.panel);
+        }
         heroWords.forEach(word => { word.textContent = slide.nome; });
         heroThumbs.forEach((thumb, i) => thumb.classList.toggle('is-active', i === heroIndex));
 
@@ -577,6 +587,148 @@ document.addEventListener('DOMContentLoaded', function () {
 
         scrollHooks.push(wordmarkScroll);
         wordmarkScroll();
+    }
+
+    /* =============================================================
+       CALDA NA ROLAGEM
+       Vídeo do Seedance 2.5 que começa no copo sem calda e termina na
+       foto do Caramel Macchiato. Os quadros (fundo recortado) ficam no
+       sistema de coordenadas do PNG; a posição da rolagem dentro do
+       trilho escolhe o quadro, e o seguinte entra misturado com a fração
+       que falta. Descer derrama, subir devolve.
+       ============================================================= */
+    const CALDA = {
+        path: 'src/images/calda/',
+        frames: 97,
+        // em pixels do PNG, já somados os 420px que o canvas tem a mais
+        // em cima para caber o fio de caramelo caindo
+        rect: [160.14, 0.41, 679.16, 1851.88]
+    };
+
+    const caldaSection = document.getElementById('calda');
+    const caldaTrack = document.querySelector('.calda-track');
+    const caldaVisual = document.querySelector('.calda-visual');
+    const caldaCanvas = document.querySelector('.calda-canvas');
+    const caldaPhoto = document.querySelector('.calda-photo');
+    const caldaSteps = Array.from(document.querySelectorAll('.calda-steps li'));
+    const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
+    let caldaFrames = null;
+    let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)
+    let caldaCurrent = 0;   // onde ela está agora, alcançando o alvo
+    let caldaLoop = 0;
+    let caldaDrawn = -1;
+
+    // rolagem dentro do trilho → progresso da calda. Os primeiros 10%
+    // seguram o copo limpo e os últimos 14% seguram o resultado: a cena
+    // tem começo e fim em vez de já entrar derramando
+    function caldaProgress() {
+        const rect = caldaTrack.getBoundingClientRect();
+        const run = rect.height - window.innerHeight;
+        const t = Math.min(1, Math.max(0, -rect.top / Math.max(1, run)));
+        return Math.min(1, Math.max(0, (t - 0.10) / 0.76));
+    }
+
+    let caldaP = -1;
+
+    function paintCalda(p) {
+        // a variável só muda quando o valor muda de verdade: cada troca
+        // recalcula o estilo da seção inteira
+        if (Math.abs(p - caldaP) >= 0.001) {
+            caldaP = p;
+            caldaSection.style.setProperty('--p', p.toFixed(3));
+            caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+        }
+        if (!caldaFrames) return;
+        const last = caldaFrames.length - 1;
+        const pos = p * last;
+        if (Math.abs(pos - caldaDrawn) < 0.01) return;
+        caldaDrawn = pos;
+        const i = Math.floor(pos);
+        const mix = pos - i;
+        const [x, y, w, h] = CALDA.rect;
+        caldaCtx.clearRect(0, 0, 1024, 1956);
+        caldaCtx.globalAlpha = 1;
+        caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
+        if (mix > 0.02 && i < last) {
+            caldaCtx.globalAlpha = mix;
+            caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
+            caldaCtx.globalAlpha = 1;
+        }
+    }
+
+    // o canvas guarda só os pixels que a tela mostra (tamanho exibido x
+    // densidade da tela), não os 1024x1956 do PNG: menos pixels a pintar
+    // por quadro. O desenho continua em coordenadas do PNG via escala
+    function sizeCalda() {
+        const cssW = caldaCanvas.clientWidth;
+        if (!cssW) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // com contain, o PNG ocupa a altura da caixa: escala = altura / 1956
+        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / 1956);
+        caldaCanvas.width = Math.round(1024 * k);
+        caldaCanvas.height = Math.round(1956 * k);
+        caldaCtx.setTransform(k, 0, 0, k, 0, 0);
+        caldaCtx.imageSmoothingEnabled = true;
+        caldaCtx.imageSmoothingQuality = 'medium';
+        caldaDrawn = -1;
+        paintCalda(caldaCurrent);
+    }
+
+    // inércia: a calda persegue a rolagem a 12% por quadro. Um giro da
+    // roda do mouse vira um derramar contínuo em vez de um salto
+    function caldaStep() {
+        caldaLoop = 0;
+        caldaCurrent += (caldaTarget - caldaCurrent) * 0.12;
+        if (Math.abs(caldaTarget - caldaCurrent) < 0.0005) caldaCurrent = caldaTarget;
+        else caldaLoop = requestAnimationFrame(caldaStep);
+        paintCalda(caldaCurrent);
+    }
+
+    function caldaScroll() {
+        if (!caldaTrack) return;
+        const rect = caldaTrack.getBoundingClientRect();
+        if (rect.bottom < -200 || rect.top > window.innerHeight + 200) return;
+        caldaTarget = caldaProgress();
+        if (!caldaLoop) caldaLoop = requestAnimationFrame(caldaStep);
+    }
+
+    function loadCalda() {
+        const jobs = [];
+        for (let i = 1; i <= CALDA.frames; i++) {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = CALDA.path + String(i).padStart(3, '0') + '.webp';
+            jobs.push(img.decode().then(() =>
+                window.createImageBitmap ? createImageBitmap(img) : img));
+        }
+        Promise.all(jobs).then(frames => {
+            caldaFrames = frames;
+            const ref = getComputedStyle(caldaPhoto);
+            caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
+            caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
+            caldaVisual.classList.add('is-ready');
+            sizeCalda();
+            window.addEventListener('resize', sizeCalda, { passive: true });
+        }).catch(() => {
+            // sem os quadros fica a foto final, que já é o estado "com calda"
+        });
+    }
+
+    if (caldaSection && caldaTrack && !motionOff.matches) {
+        // palavra, brilho e passos funcionam mesmo sem os quadros
+        scrollHooks.push(caldaScroll);
+        caldaScroll();
+
+        if (caldaCtx && CALDA.frames && !saveData && 'IntersectionObserver' in window) {
+            // só baixa os quadros quando a seção está chegando
+            const caldaObserver = new IntersectionObserver((entries, obs) => {
+                if (entries.some(e => e.isIntersecting)) {
+                    obs.disconnect();
+                    loadCalda();
+                }
+            }, { rootMargin: '900px 0px' });
+            caldaObserver.observe(caldaTrack);
+        }
     }
 
     // primeiro giro: meio segundo depois de a página terminar de carregar
