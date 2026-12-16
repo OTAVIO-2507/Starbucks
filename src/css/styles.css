@@ -2159,18 +2159,25 @@ footer {
     background-color: #ebe2d4;
 }
 
+/* medidas a partir da borda esquerda da tela, não do miolo centralizado */
+.blob-ca-a,
+.blob-ca-b {
+    z-index: 0;
+    pointer-events: none;
+}
+
 .blob-ca-a {
-    width: 420px;
-    height: 420px;
-    top: -60px;
-    left: -200px;
+    width: 380px;
+    height: 380px;
+    top: -150px;
+    left: calc((100% - 100vw) / 2 + 12vw);
 }
 
 .blob-ca-b {
-    width: 280px;
-    height: 280px;
-    bottom: 10%;
-    right: -110px;
+    width: 300px;
+    height: 300px;
+    bottom: -170px;
+    left: calc((100% - 100vw) / 2 - 90px);
 }
 
 /* foto, corpo e canvas dividem a mesma caixa e o mesmo sistema de
@@ -2254,6 +2261,18 @@ footer {
 
     .calda-ring {
         width: calc(var(--w) * 1.7);
+    }
+
+    .blob-ca-a {
+        width: 220px;
+        height: 220px;
+        top: auto;
+        bottom: 30%;
+        left: -120px;
+    }
+
+    .blob-ca-b {
+        display: none;
     }
 
     .calda-ring::after {
