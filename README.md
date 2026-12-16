@@ -35,7 +35,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 - Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
 - Cada bebida pinta a hero com a própria cor (campo, painel, subtítulo e miniatura ativa), com transição suave
-- Seção Caramel Macchiato presa na tela: a rolagem derrama a calda no copo (descer derrama, subir devolve), com 97 quadros de um vídeo do Seedance 2.5 em 1080p, a partir de uma foto 3K do Seedream 5.5. O caramelo sobe num painel de cor atrás do copo, como o da hero, e as etapas (espresso, leite e baunilha, calda) acendem uma por vez numa trilha numerada igual à da origem
+- Seção Caramel Macchiato presa na tela: a rolagem derrama a calda no copo (descer derrama, subir devolve), com 97 quadros de um vídeo do Seedance 2.5 em 1080p, a partir de uma foto 3K do Seedream 5.5. O copo fica sobre a mesma composição do destaque da Loja (disco claro com anel tracejado, disco de cor com traços curvos, folhas e grão), e o caramelo sobe dentro do disco de cor, e as etapas (espresso, leite e baunilha, calda) acendem uma por vez numa trilha numerada igual à da origem
 
 ## Decisões de projeto
 
@@ -51,7 +51,7 @@ Algumas escolhas que não são óbvias pelo código:
 
 **O chantilly é um filtro, não uma imagem.** Faixa e gotas são formas SVG simples; o filtro "goo" (desfoque + limiar de alfa) as funde num líquido só, e a máscara das letras limita o creme ao letreiro. A rolagem só muda a altura das gotas.
 
-**A calda é rolagem, não tempo.** Um `<video>` com fundo transparente não funciona igual em todos os navegadores e não deixa controlar quadro a quadro, então a calda é uma sequência de quadros WebP desenhada num canvas. A seção é um trilho de 300vh com o palco em `position: sticky`; a fração rolada dentro do trilho escolhe o quadro, sempre o mais próximo (misturar dois quadros mostraria dois fios de caramelo). O vídeo começa no copo sem calda (editado no Seedream) e termina na foto do produto. Só o topo do copo muda, então cada quadro guarda só o topo (800 x 880) com a borda de baixo esfumada, e o corpo é uma imagem fixa por baixo: 97 quadros em 2,7 MB com o copo três vezes maior que na versão anterior.
+**A calda é rolagem, não tempo.** Um `<video>` com fundo transparente não funciona igual em todos os navegadores e não deixa controlar quadro a quadro, então a calda é uma sequência de quadros WebP desenhada num canvas. A seção é um trilho de 300vh com o palco em `position: sticky`; a fração rolada dentro do trilho escolhe o quadro, sempre o mais próximo (misturar dois quadros mostraria dois fios de caramelo). O vídeo começa no copo sem calda (editado no Seedream) e termina na foto do produto. Só o topo do copo muda, então cada quadro guarda só o topo (800 x 880) com a borda de baixo esfumada, e o corpo é uma imagem fixa por baixo: 97 quadros em 2,4 MB com o copo três vezes maior que na versão anterior. As bordas do recorte passam por um "desfranjamento": a máscara afina 1 px e a faixa da borda recebe a cor do interior vizinho, para o reflexo azulado do fundo do vídeo não virar um contorno claro em volta do copo.
 
 **O conteúdo não depende de JavaScript para existir.** Um bloco `<noscript>` força `[data-reveal] { opacity: 1 }`, e navegadores sem `IntersectionObserver` caem em `revealAll()`. Sem essas duas saídas, a animação de entrada viraria uma página em branco no primeiro cenário em que o script não rodasse.
 
