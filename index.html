@@ -418,12 +418,14 @@
                         <span class="calda-disc" aria-hidden="true"></span>
                         <span class="calda-floor" aria-hidden="true"></span>
                         <!--a foto final (com calda) é o que aparece sem JavaScript ou com
-                            movimento reduzido; o canvas desenha o vídeo por cima-->
-                        <img src="src/images/products/6.webp"
+                            movimento reduzido. Com os quadros prontos, o corpo do copo vira uma
+                            imagem fixa e o canvas anima só o topo, onde a calda cai-->
+                        <img src="src/images/calda/caramel-macchiato.webp"
                             alt="Caramel Macchiato com calda de caramelo sobre o chantilly" class="calda-photo"
-                            width="1024" height="1536" loading="lazy">
-                        <!--mais alto que a foto: o fio de caramelo desce do alto da seção-->
-                        <canvas class="calda-canvas" width="1024" height="1956" aria-hidden="true"></canvas>
+                            width="1200" height="2670" loading="lazy">
+                        <img src="src/images/calda/corpo.webp" alt="" aria-hidden="true" class="calda-body"
+                            width="800" height="1780" loading="lazy" decoding="async">
+                        <canvas class="calda-canvas" width="800" height="880" aria-hidden="true"></canvas>
                     </div>
 
                     <div class="calda-side">

@@ -2076,12 +2076,15 @@ footer {
     opacity: calc(1 - var(--p) * 4);
 }
 
-/* --- copo: tão alto quanto a tela permite --- */
+/* --- copo: tão alto quanto a tela permite ---
+   A caixa tem a proporção do recorte do vídeo (800 x 1780): o copo
+   ocupa a largura toda, e o espaço acima do canudo é por onde o fio de
+   caramelo desce */
 .calda-visual {
     position: relative;
     z-index: 1;
-    height: min(calc(100svh - 150px), 900px);
-    aspect-ratio: 1024 / 1536;
+    height: min(calc(100svh - 120px), 940px);
+    aspect-ratio: 800 / 1780;
     justify-self: center;
 }
 
@@ -2091,7 +2094,7 @@ footer {
     position: absolute;
     left: 50%;
     top: 58%;
-    width: 104%;
+    width: 166%;
     aspect-ratio: 1;
     translate: -50% -50%;
     border-radius: 50%;
@@ -2122,50 +2125,49 @@ footer {
 .calda-floor {
     position: absolute;
     left: 50%;
-    bottom: 3%;
-    width: 52%;
-    height: 6%;
+    bottom: 0;
+    width: 92%;
+    height: 4%;
     translate: -50% 0;
     border-radius: 50%;
     background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent);
     filter: blur(6px);
 }
 
+/* foto, corpo e canvas dividem a mesma caixa e o mesmo sistema de
+   coordenadas, então se encaixam pixel a pixel */
 .calda-photo,
+.calda-body,
 .calda-canvas {
     position: absolute;
     left: 0;
-    width: 100%;
-    object-fit: contain;
-}
-
-/* sombra só na foto, que é parada. No canvas ela seria recalculada a cada
-   quadro desenhado. A sombra do chão (.calda-floor) já ancora o copo */
-.calda-photo {
     top: 0;
-    height: 100%;
-    filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5));
-    translate: 0 var(--art-shift, 0);
-    scale: var(--art-scale, 1);
+    width: 100%;
 }
 
-/* O canvas tem a altura da foto mais um trecho por cima, ancorado
-   embaixo: a razão entre os dois vem do script (--calda-extra). A
-   normalização de arte é corrigida para a caixa maior: o deslocamento
-   em % é proporcional à altura e o centro da escala é o centro da foto */
+.calda-photo,
+.calda-body {
+    height: 100%;
+}
+
+/* O canvas cobre só o topo do copo (880 das 1780 linhas): é ali que o
+   fio cai e a treliça se forma. O corpo, que não muda, é uma imagem
+   fixa por baixo; os quadros têm a borda de baixo esfumada, então a
+   emenda some. A proporção do topo vem do script (--calda-top) */
 .calda-canvas {
-    --calda-extra: 1.2734;
-    bottom: 0;
-    height: calc(100% * var(--calda-extra));
-    transform-origin: 50% calc(100% - 50% / var(--calda-extra));
-    translate: 0 calc(var(--art-shift, 0%) / var(--calda-extra));
-    scale: var(--art-scale, 1);
-    visibility: hidden;
+    --calda-top: .4944;
+    height: calc(100% * var(--calda-top));
     pointer-events: none;
     will-change: contents;
 }
 
-/* com os quadros prontos, o canvas assume e a foto vira reserva */
+.calda-body,
+.calda-canvas {
+    visibility: hidden;
+}
+
+/* com os quadros prontos, corpo e canvas assumem e a foto vira reserva */
+.calda-visual.is-ready .calda-body,
 .calda-visual.is-ready .calda-canvas {
     visibility: visible;
 }
@@ -2296,8 +2298,8 @@ footer {
 
 .bean-ca-2 {
     --rot: -60deg;
-    bottom: 8%;
-    left: 22%;
+    bottom: 12%;
+    right: 4%;
     width: 34px;
 }
 
@@ -2328,7 +2330,7 @@ footer {
 
     .calda-visual {
         order: -1;
-        height: min(48svh, 520px);
+        height: min(52svh, 560px);
     }
 
     .calda-eyebrow,
