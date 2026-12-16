@@ -2063,28 +2063,114 @@ footer {
     justify-self: center;
 }
 
-/* painel de cor atrás do copo, com os cantos do painel da hero. O
-   caramelo sobe dentro dele conforme a calda cai: uma camada que só
-   desliza (translate), sem redesenhar */
-.calda-panel {
+/* A composição do destaque da Loja, em caramelo: disco claro com anel
+   tracejado, disco de cor atrás do copo com dois traços curvos e folhas
+   e grão em volta. As medidas são relativas à largura da caixa do copo
+   (--w), que é estreita: os discos passam bem da caixa. */
+.calda-visual {
+    --w: calc(min(calc(100svh - 120px), 900px) * 800 / 1780);
+}
+
+.calda-ring,
+.calda-disc,
+.calda-swoosh {
     position: absolute;
     left: 50%;
-    top: 24%;
-    bottom: 2%;
-    width: 170%;
-    translate: -50% 0;
-    border-radius: clamp(52px, 6vw, 96px);
+    top: 60%;
+    translate: -50% -50%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.calda-ring {
+    width: calc(var(--w) * 1.95);
+    background-color: #f6e9d8;
+}
+
+.calda-ring::after {
+    content: '';
+    position: absolute;
+    inset: -9%;
+    border-radius: 50%;
+    border: 1.5px dashed var(--caramel-200);
+}
+
+/* o caramelo sobe dentro do disco conforme a calda cai: uma camada que
+   só desliza (translate), sem redesenhar */
+.calda-disc {
+    width: calc(var(--w) * 1.42);
     overflow: hidden;
     background-color: var(--caramel-200);
 }
 
-.calda-panel::after {
+.calda-disc::after {
     content: '';
     position: absolute;
     inset: 0;
     background-color: var(--caramel-500);
     translate: 0 calc((1 - var(--p)) * 100%);
     will-change: translate;
+}
+
+/* traços curvos: um círculo com só uma borda pintada vira um crescente
+   que afina nas pontas, como pincelada */
+.calda-swoosh {
+    width: calc(var(--w) * 1.58);
+    border: 0 solid transparent;
+    border-left: 7px solid var(--caramel-500);
+}
+
+.calda-swoosh--a {
+    rotate: 18deg;
+}
+
+.calda-swoosh--b {
+    width: calc(var(--w) * 1.52);
+    rotate: 200deg;
+    border-left-width: 5px;
+    opacity: .75;
+}
+
+.leaf-cv-1 {
+    --rot: -34deg;
+    z-index: 2;
+    top: 34%;
+    left: -46%;
+    width: 52px;
+}
+
+.leaf-cv-2 {
+    --rot: 138deg;
+    z-index: 2;
+    bottom: 10%;
+    right: -40%;
+    width: 40px;
+}
+
+.bean-cv-1 {
+    --rot: 20deg;
+    z-index: 2;
+    top: 40%;
+    right: -36%;
+}
+
+/* círculos claros saindo pelas bordas da seção, como nas outras faixas */
+.band--cream .blob {
+    background-color: #ebe2d4;
+}
+
+.blob-ca-a {
+    width: 420px;
+    height: 420px;
+    top: -60px;
+    left: -200px;
+}
+
+.blob-ca-b {
+    width: 280px;
+    height: 280px;
+    bottom: 10%;
+    right: -110px;
 }
 
 /* foto, corpo e canvas dividem a mesma caixa e o mesmo sistema de
@@ -2143,12 +2229,6 @@ footer {
     width: 54px;
 }
 
-.bean-ca-1 {
-    --rot: 30deg;
-    bottom: 12%;
-    left: 3%;
-    width: 38px;
-}
 
 @media (min-width: 900px) {
     .calda-stage {
@@ -2167,8 +2247,17 @@ footer {
     }
 
     .calda-visual {
+        --w: calc(min(46svh, 520px) * 800 / 1780);
         order: -1;
         height: min(46svh, 520px);
+    }
+
+    .calda-ring {
+        width: calc(var(--w) * 1.7);
+    }
+
+    .calda-ring::after {
+        inset: -6%;
     }
 
     .calda-info .pill-new {

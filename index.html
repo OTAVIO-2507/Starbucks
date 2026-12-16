@@ -382,8 +382,9 @@
         <!--CALDA: a seção fica presa na tela e a rolagem derrama o caramelo-->
         <section id="calda" class="band band--cream seam-down">
             <div class="deco" aria-hidden="true">
+                <span class="blob blob-ca-a"></span>
+                <span class="blob blob-ca-b"></span>
                 <img class="leaf leaf-ca-1" src="src/images/ingredientes/folha-05.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
-                <img class="bean bean-ca-1" src="src/images/ingredientes/grao-04.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
             </div>
 
             <div class="calda-track">
@@ -419,8 +420,13 @@
                     </div>
 
                     <div class="calda-visual">
-                        <!--painel de cor atrás do copo, como o da hero; a calda sobe nele-->
-                        <span class="calda-panel" aria-hidden="true"></span>
+                        <!--a mesma composição do destaque da Loja: disco claro com anel
+                            tracejado, disco de cor com dois traços curvos atrás do copo e
+                            folhas e grão em volta. O caramelo sobe dentro do disco de cor-->
+                        <span class="calda-ring" aria-hidden="true"></span>
+                        <span class="calda-disc" aria-hidden="true"></span>
+                        <span class="calda-swoosh calda-swoosh--a" aria-hidden="true"></span>
+                        <span class="calda-swoosh calda-swoosh--b" aria-hidden="true"></span>
                         <!--a foto final (com calda) é o que aparece sem JavaScript ou com
                             movimento reduzido. Com os quadros prontos, o corpo do copo vira uma
                             imagem fixa e o canvas anima só o topo, onde a calda cai-->
@@ -430,6 +436,9 @@
                         <img src="src/images/calda/corpo.webp" alt="" aria-hidden="true" class="calda-body"
                             width="800" height="1780" loading="lazy" decoding="async">
                         <canvas class="calda-canvas" width="800" height="880" aria-hidden="true"></canvas>
+                        <img class="leaf leaf-cv-1" src="src/images/ingredientes/folha-02.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+                        <img class="leaf leaf-cv-2" src="src/images/ingredientes/folha-06.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
+                        <img class="bean bean-cv-1" src="src/images/ingredientes/grao-03.webp" alt="" aria-hidden="true" decoding="async" loading="lazy">
                     </div>
                 </div>
             </div>
