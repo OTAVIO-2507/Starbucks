@@ -111,113 +111,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* =============================================================
-       GIRO DO COPO
-       Um vídeo de 4 s (gerado a partir da própria foto, que é o
-       primeiro e o último quadro) virou 97 quadros WebP com o fundo
-       recortado. Eles só são baixados depois que a página carrega e
-       são desenhados num canvas por cima do PNG — por isso o copo
-       parado continua sendo a foto em alta resolução.
-       ============================================================= */
-    const SPIN = {
-        slide: 0,                       // Tropical
-        path: 'src/images/spin/tropical/',
-        frames: 97,
-        // o vídeo tem 4 s a 24 fps; tocado em 2,8 s com aceleração ele
-        // começa e termina suave e passa rápido pelo meio, como um giro de mão
-        duration: 2800,
-        // onde o recorte dos quadros cai, em pixels do PNG original
-        rect: [199.3, 232.76, 621.51, 1020.11]
-    };
-
-    const spinCanvas = document.querySelector('.cup-spin');
-    const spinStage = document.querySelector('.cup-3d');
-    const spinCtx = spinCanvas ? spinCanvas.getContext('2d') : null;
-    const motionOff = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const saveData = navigator.connection && navigator.connection.saveData;
-    let spinLoading = null;
-    let spinFrame = 0;
-    let spinPlaying = false;
-
-    function loadSpin() {
-        if (!spinLoading) {
-            const jobs = [];
-            for (let i = 1; i <= SPIN.frames; i++) {
-                const img = new Image();
-                img.decoding = 'async';
-                img.src = SPIN.path + String(i).padStart(3, '0') + '.webp';
-                // ImageBitmap já fica decodificado e pronto para a placa de vídeo:
-                // nada de decodificar imagem no meio da animação
-                jobs.push(img.decode().then(() =>
-                    window.createImageBitmap ? createImageBitmap(img) : img));
-            }
-            spinLoading = Promise.all(jobs);
-        }
-        return spinLoading;
-    }
-
-    function stopSpin() {
-        if (spinFrame) cancelAnimationFrame(spinFrame);
-        spinFrame = 0;
-        spinPlaying = false;
-        if (spinStage) spinStage.classList.remove('is-spinning');
-    }
-
-    function playSpin() {
-        if (!spinCtx || spinPlaying || motionOff.matches || saveData || heroIndex !== SPIN.slide) return;
-
-        loadSpin().then(frames => {
-            if (spinPlaying || heroIndex !== SPIN.slide) return;
-            spinPlaying = true;
-
-            // o canvas herda a normalização de arte da foto que ele cobre
-            const ref = getComputedStyle(heroImage);
-            spinCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
-            spinCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
-            spinCtx.imageSmoothingQuality = 'high';
-
-            const [x, y, w, h] = SPIN.rect;
-            const last = frames.length - 1;
-            const start = performance.now();
-            let first = true;
-
-            // senoide: devagar nas pontas, rápido no meio
-            const ease = t => 0.5 - Math.cos(Math.PI * t) / 2;
-
-            const tick = (now) => {
-                const t = Math.min(1, (now - start) / SPIN.duration);
-                if (t >= 1) {
-                    stopSpin();
-                    return;
-                }
-                // posição "entre" dois quadros: a 60 Hz a tela pede mais
-                // imagens do que o vídeo tem, então o quadro seguinte entra
-                // por cima com a fração que falta — some o efeito de picote
-                const pos = ease(t) * last;
-                const i = Math.floor(pos);
-                const mix = pos - i;
-                spinCtx.clearRect(0, 0, spinCanvas.width, spinCanvas.height);
-                spinCtx.globalAlpha = 1;
-                spinCtx.drawImage(frames[i], x, y, w, h);
-                if (mix > 0.02 && i < last) {
-                    spinCtx.globalAlpha = mix;
-                    spinCtx.drawImage(frames[i + 1], x, y, w, h);
-                    spinCtx.globalAlpha = 1;
-                }
-                // só troca a foto pelo canvas depois do primeiro quadro desenhado
-                if (first) {
-                    spinStage.classList.add('is-spinning');
-                    first = false;
-                }
-                spinFrame = requestAnimationFrame(tick);
-            };
-            spinFrame = requestAnimationFrame(tick);
-        }).catch(() => {
-            // sem os quadros, o copo só fica parado — que é o estado normal
-            spinLoading = null;
-        });
-    }
-
-    /* =============================================================
        CARROSSEL DA HERO
        As miniaturas e as setas trocam o copo e o nome vertical.
        ============================================================= */
@@ -244,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let heroIndex = 0;
 
     function showSlide(index) {
-        stopSpin();
         heroIndex = (index + heroSlides.length) % heroSlides.length;
         const slide = heroSlides[heroIndex];
 
@@ -268,9 +160,6 @@ document.addEventListener('DOMContentLoaded', function () {
         heroLayers.forEach(layer => layer.classList.remove('is-swapping'));
         void heroImage.offsetWidth;
         heroLayers.forEach(layer => layer.classList.add('is-swapping'));
-
-        // voltou para a bebida que tem giro: gira depois que o copo assenta
-        if (heroIndex === SPIN.slide) window.setTimeout(playSpin, 550);
     }
 
     if (heroImage && heroThumbs.length) {
@@ -329,24 +218,17 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     /* =============================================================
-       PROFUNDIDADE
-       O mouse e a rolagem viram três variáveis por faixa (--px, --py,
-       --sy); o CSS decide quanto cada camada anda com elas. Só as
-       faixas visíveis são atualizadas, e o laço de animação só roda
-       enquanto o movimento suavizado ainda não chegou ao alvo.
+       PROFUNDIDADE NA HERO
+       Só os grãos e as folhas da hero se mexem, e só com o mouse
+       passando por cima dela. A posição do mouse vira duas variáveis
+       (--px, --py) e o CSS decide quanto cada camada anda com elas.
+       O laço de animação só roda enquanto o movimento suavizado
+       ainda não chegou ao alvo.
        ============================================================= */
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const scenes = Array.from(document.querySelectorAll('[data-parallax]'));
     const home = document.getElementById('home');
-    const visibleScenes = new Set();
 
-    // grãos e folhas da hero, em três distâncias da câmera (left/top em %,
-    // largura em px, n = qual foto). Adaptado do prompt do site da Vigor:
-    // "espalha grão por grão pelo topo inteiro sem tirar o foco do pote";
-    // "o pegador tá pequeno, deixa maior, entrando cortado pela borda";
-    // "os mais perto da câmera andam mais rápido e ficam desfocados,
-    //  os do fundo quase não se mexem"
     const heroOrnaments = [
         // longe: pequenos, mais escuros, quase parados — dão profundidade
         { layer: 'far', kind: 'bean', n: 4, x: 6, y: 14, w: 22, rot: 20, d: .14 },
@@ -404,8 +286,6 @@ document.addEventListener('DOMContentLoaded', function () {
         img.style.setProperty('--rot', o.rot + 'deg');
         img.style.setProperty('--d', o.d);
         if (o.blur) img.style.setProperty('--blur', o.blur + 'px');
-        // balanços fora de fase, senão os grãos mexem todos juntos
-        img.style.animationDelay = (-((o.x || 0) * 7 + o.y * 3) % 11) + 's';
         return img;
     }
 
@@ -421,15 +301,6 @@ document.addEventListener('DOMContentLoaded', function () {
     let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
     let pointerFrame = 0;
 
-    function writePointer() {
-        const x = currentX.toFixed(4);
-        const y = currentY.toFixed(4);
-        visibleScenes.forEach(scene => {
-            scene.style.setProperty('--px', x);
-            scene.style.setProperty('--py', y);
-        });
-    }
-
     function pointerStep() {
         pointerFrame = 0;
         // aproxima 14% por quadro: segue o mouse de perto, mas ainda com peso
@@ -441,51 +312,26 @@ document.addEventListener('DOMContentLoaded', function () {
         } else {
             pointerFrame = requestAnimationFrame(pointerStep);
         }
-        writePointer();
+        home.style.setProperty('--px', currentX.toFixed(4));
+        home.style.setProperty('--py', currentY.toFixed(4));
     }
 
     function kickPointer() {
         if (!pointerFrame) pointerFrame = requestAnimationFrame(pointerStep);
     }
 
-    function depthScroll() {
-        if (reduceMotion.matches) return;
-        const vh = window.innerHeight;
-        visibleScenes.forEach(scene => {
-            const rect = scene.getBoundingClientRect();
-            // a hero repousa no topo da página; as outras, centradas na tela
-            const offset = scene === home
-                ? rect.top * 0.35
-                : (rect.top + rect.height / 2 - vh / 2) * 0.12;
-            scene.style.setProperty('--sy', offset.toFixed(1) + 'px');
-        });
-    }
-
-    if ('IntersectionObserver' in window && scenes.length) {
-        const sceneObserver = new IntersectionObserver(entries => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    visibleScenes.add(entry.target);
-                } else {
-                    visibleScenes.delete(entry.target);
-                }
-            });
-            depthScroll();
-            writePointer();
-        }, { rootMargin: '120px 0px' });
-
-        scenes.forEach(scene => sceneObserver.observe(scene));
-        scrollHooks.push(depthScroll);
-
-        window.addEventListener('pointermove', (e) => {
+    if (home) {
+        // posição do mouse dentro da hero, de -1 a 1 nos dois eixos
+        home.addEventListener('pointermove', (e) => {
             if (e.pointerType !== 'mouse' || reduceMotion.matches || !finePointer.matches) return;
-            targetX = (e.clientX / window.innerWidth) * 2 - 1;
-            targetY = (e.clientY / window.innerHeight) * 2 - 1;
+            const rect = home.getBoundingClientRect();
+            targetX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            targetY = ((e.clientY - rect.top) / rect.height) * 2 - 1;
             kickPointer();
         }, { passive: true });
 
-        // mouse saiu da janela: tudo volta devagar para o lugar
-        document.documentElement.addEventListener('mouseleave', () => {
+        // o mouse saiu da hero: grãos e folhas voltam devagar para o lugar
+        home.addEventListener('pointerleave', () => {
             targetX = 0;
             targetY = 0;
             kickPointer();
@@ -597,6 +443,8 @@ document.addEventListener('DOMContentLoaded', function () {
        trilho escolhe o quadro, e o seguinte entra misturado com a fração
        que falta. Descer derrama, subir devolve.
        ============================================================= */
+    const motionOff = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = navigator.connection && navigator.connection.saveData;
     const CALDA = {
         path: 'src/images/calda/',
         frames: 97,
@@ -729,16 +577,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }, { rootMargin: '900px 0px' });
             caldaObserver.observe(caldaTrack);
         }
-    }
-
-    // primeiro giro: meio segundo depois de a página terminar de carregar
-    function firstSpin() {
-        window.setTimeout(playSpin, 500);
-    }
-    if (document.readyState === 'complete') {
-        firstSpin();
-    } else {
-        window.addEventListener('load', firstSpin, { once: true });
     }
 
     onScroll();
