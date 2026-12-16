@@ -9,8 +9,8 @@
    OWN-WORLD: branco + mint (#e9f3ed/#b4d5c3) + verde Starbucks
    (#00704a/#1e3932). Costuras chevron por clip-path, círculos mint
    soltos no fundo, folhas de café e grãos fotografados, sereia
-   em marca d'água, botões pílula de traço fino, Poppins 800 itálica em
-   caixa alta para títulos e Caveat Brush (pincel) para os subtítulos.
+   em marca d'água, botões pílula de traço fino, Barlow Condensed em
+   caixa alta para títulos, Hanken Grotesk no texto e Lora itálica nos acentos.
 
    STORY: o visitante entende em um viewport que isto é Starbucks,
    vê a bebida antes do texto, e tem dois caminhos claros — começar
@@ -177,11 +177,11 @@ img[src$="products/8.webp"] {
 /* ======================= TIPOGRAFIA ============================= */
 
 .title {
-    font-size: clamp(2rem, 4.6vw, 3.4rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 5.6vw, 4.2rem);
     font-weight: 800;
-    font-style: italic;
-    line-height: 1.04;
-    letter-spacing: .005em;
+    line-height: .95;
+    letter-spacing: .01em;
     text-transform: uppercase;
     text-wrap: balance;
     color: var(--ink-900);
@@ -200,10 +200,11 @@ img[src$="products/8.webp"] {
 }
 
 .subtitle {
-    font-family: var(--font-script);
-    font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-    font-weight: 400;
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
     color: var(--ink-700);
+    font-style: italic;
+    font-weight: 500;
 }
 
 .section-head {
@@ -612,30 +613,31 @@ footer {
 }
 
 .home-subtitle {
-    font-family: var(--font-script);
-    font-size: clamp(1.3rem, 2vw, 1.6rem);
-    font-weight: 400;
+    font-family: var(--font-serif);
+    font-size: clamp(1.1rem, 1.7vw, 1.35rem);
     line-height: 1.2;
     /* um pouco mais claro que o painel, para ler bem no campo escuro */
     color: color-mix(in srgb, var(--hero-panel) 60%, white);
     transition: color .9s var(--ease-out);
     margin-bottom: 20px;
+    font-style: italic;
+    font-weight: 500;
 }
 
 /* peso misto: as palavras de ligação leves, as que importam pesadas */
 .home-title {
-    font-size: clamp(2.1rem, 1.3rem + 3.4vw, 3.8rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.7rem, 1.5rem + 4.4vw, 5rem);
     font-weight: 800;
-    font-style: italic;
-    line-height: 1;
-    letter-spacing: -.02em;
+    line-height: .92;
+    letter-spacing: 0;
     text-transform: uppercase;
     overflow-wrap: break-word;
     margin-bottom: 22px;
 }
 
 .home-title .lt {
-    font-weight: 300;
+    font-weight: 500;
 }
 
 .home-description {
@@ -752,13 +754,13 @@ footer {
 }
 
 .hero-word span {
+    font-family: var(--font-display);
     writing-mode: vertical-rl;
     rotate: 180deg;
-    font-size: clamp(2.4rem, 5.4vw, 4.6rem);
-    font-weight: 900;
-    font-style: italic;
+    font-size: clamp(2.9rem, 6.4vw, 5.6rem);
+    font-weight: 800;
     line-height: 1;
-    letter-spacing: .01em;
+    letter-spacing: .02em;
     text-transform: uppercase;
 }
 
@@ -1057,11 +1059,11 @@ footer {
 }
 
 .spotlight-title {
-    font-size: clamp(1.75rem, 3.4vw, 2.85rem);
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 4.1vw, 3.4rem);
     font-weight: 800;
-    font-style: italic;
-    line-height: 1;
-    letter-spacing: -.01em;
+    line-height: .95;
+    letter-spacing: .01em;
     text-transform: uppercase;
     margin-bottom: 18px;
 }
@@ -1357,12 +1359,13 @@ footer {
 }
 
 .flavor-list h3 {
-    font-family: var(--font-script);
-    font-size: clamp(1.6rem, 2.6vw, 2rem);
-    font-weight: 400;
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
     line-height: 1.15;
     color: var(--white);
     margin-bottom: 6px;
+    font-style: italic;
+    font-weight: 500;
 }
 
 .flavor-list li p {
@@ -1528,24 +1531,24 @@ footer {
 }
 
 .product-card h3 {
-    font-size: 1.18rem;
-    font-weight: 800;
-    font-style: italic;
-    line-height: 1.2;
-    letter-spacing: .01em;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: .02em;
     text-transform: uppercase;
 }
 
 .product-card h3 span {
     display: block;
     margin-top: 4px;
-    font-family: var(--font-script);
-    font-size: 1.3rem;
-    font-weight: 400;
-    font-style: normal;
+    font-family: var(--font-serif);
+    font-size: 1.05rem;
     line-height: 1.1;
     text-transform: none;
     color: var(--ink-500);
+    font-style: italic;
+    font-weight: 400;
 }
 
 .products-empty {
@@ -1678,12 +1681,13 @@ footer {
 }
 
 .origin-trail h3 {
-    font-family: var(--font-script);
-    font-size: clamp(1.45rem, 2.3vw, 1.8rem);
-    font-weight: 400;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 2vw, 1.55rem);
     line-height: 1.15;
     color: var(--white);
     margin-bottom: 6px;
+    font-style: italic;
+    font-weight: 500;
 }
 
 .origin-trail li p {
@@ -1851,16 +1855,17 @@ footer {
     top: 4px;
     left: 50%;
     translate: -50% 0;
-    font-family: var(--font-script);
+    font-family: var(--font-serif);
     font-size: 6rem;
     line-height: 1;
     color: var(--mint-300);
 }
 
 .testimonial-text {
+    font-family: var(--font-serif);
     position: relative;
     font-style: italic;
-    font-weight: 500;
+    font-weight: 400;
     font-size: clamp(1.1rem, 2.2vw, 1.5rem);
     line-height: 1.55;
     color: var(--ink-900);
@@ -1928,40 +1933,27 @@ footer {
    A faixa é alta (o "trilho"); dentro dela o palco fica preso na
    tela com position: sticky. O script publica --p (0 → 1), o quanto
    da calda já caiu, já suavizado: o canvas escolhe o quadro e o CSS
-   usa o mesmo número para encher a palavra, esquentar o brilho e
-   acender os passos. */
+   usa o mesmo número para subir o caramelo no disco, encher a barra
+   de progresso e acender a camada da vez.
+
+   Composição em três colunas, com referências de lojas de café:
+   - copo grande no centro, protagonista (Oatly);
+   - "tem gosto de" em serifada itálica e ficha técnica com linhas
+     finas (Assembly Coffee);
+   - lista de ingredientes grande, em que só o da vez acende e os
+     outros ficam apagados (KÖPPEN). */
 
 .band--caramel {
     --p: 0;
+    --caramel: #e3a356;
+    --caramel-deep: #b8732c;
+    --cream: #f6e7d2;
+    --cream-soft: #cdb8a4;
     background:
-        radial-gradient(120% 80% at 75% 55%, #3a2312 0%, transparent 60%),
-        linear-gradient(180deg, #160e09 0%, #1f140c 55%, #140c07 100%);
-    color: var(--white);
+        radial-gradient(70% 90% at 50% 60%, #3d2414 0%, transparent 70%),
+        linear-gradient(180deg, #170e08 0%, #21150c 55%, #140c07 100%);
+    color: var(--cream);
     padding-bottom: var(--seam);
-}
-
-.band--caramel .title {
-    color: var(--white);
-}
-
-.band--caramel .title span {
-    color: #e0a050;
-}
-
-/* brilho atrás do copo: esquenta conforme a calda cai */
-.caramel-glow {
-    position: absolute;
-    right: 24%;
-    top: 50%;
-    width: min(120vw, 1100px);
-    aspect-ratio: 1;
-    translate: 50% -50%;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(232, 160, 72, .42) 0%, rgba(224, 140, 60, .12) 40%, transparent 68%);
-    opacity: calc(.45 + var(--p) * .55);
-    scale: calc(.9 + var(--p) * .15);
-    /* camada própria: opacidade e escala mudam sem redesenhar o degradê */
-    will-change: opacity, scale;
 }
 
 .calda-track {
@@ -1976,198 +1968,197 @@ footer {
     height: 100svh;
     display: grid;
     align-items: center;
-    gap: clamp(24px, 4vw, 64px);
-    padding-block: clamp(84px, 11vh, 110px) clamp(12px, 3vh, 32px);
+    gap: clamp(20px, 3vw, 56px);
+    padding-block: clamp(96px, 13vh, 120px) clamp(16px, 4vh, 40px);
 }
 
-/* --- palavra gigante: contorno parado + preenchimento que sobe --- */
-/* centrada atrás do copo, não do palco: assim o texto da esquerda fica
-   sobre o fundo liso e a palavra sangra pela borda direita */
-.calda-word {
-    position: absolute;
-    z-index: 0;
-    left: 64%;
-    top: 54%;
-    translate: -50% -50%;
-    margin: 0;
-    font-size: clamp(5rem, 17vw, 17rem);
-    font-weight: 900;
-    font-style: italic;
-    line-height: .9;
-    letter-spacing: -.02em;
-    text-transform: uppercase;
-    white-space: nowrap;
-    pointer-events: none;
-    user-select: none;
-}
-
-.calda-word span {
-    display: block;
-}
-
-.calda-word-line {
-    color: transparent;
-    -webkit-text-stroke: 1.5px rgba(224, 160, 80, .22);
-}
-
-/* Preenchimento por "cortina": a máscara desce e a palavra dentro dela
-   sobe a mesma distância, então a palavra fica parada e só a parte
-   visível muda. As duas são só translate em camadas próprias: a placa de
-   vídeo move imagens prontas, sem redesenhar texto de 17rem a cada quadro
-   (um degradê animado dentro do texto custava isso) */
-.calda-word-mask {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    translate: 0 calc((1 - var(--p)) * 100%);
-    will-change: translate;
-}
-
-.calda-word-fill {
-    color: rgba(224, 160, 80, .36);
-    translate: 0 calc((var(--p) - 1) * 100%);
-    will-change: translate;
-}
-
+/* --- coluna do texto --- */
 .calda-info {
     position: relative;
     z-index: 2;
 }
 
-.pill-caramel {
-    background-color: #b8732c;
-}
-
-.calda-info .title {
-    margin: 16px 0 6px;
-}
-
-.calda-kicker {
-    font-family: var(--font-script);
-    font-size: clamp(1.4rem, 2.3vw, 1.8rem);
-    line-height: 1.2;
-    color: #f0c48a;
-    margin-bottom: clamp(18px, 3vh, 30px);
-}
-
-/* --- passos: acendem conforme a calda avança --- */
-.calda-steps {
-    position: relative;
-    display: grid;
-    gap: clamp(12px, 2.2vh, 20px);
-    list-style: none;
-    margin-bottom: clamp(20px, 4vh, 34px);
-    padding-left: 22px;
-}
-
-/* trilho e progresso à esquerda dos passos */
-.calda-steps::before,
-.calda-steps::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    border-radius: 2px;
-    background-color: rgba(255, 255, 255, .12);
-}
-
-.calda-steps::after {
-    background-color: #e0a050;
-    transform-origin: top;
-    scale: 1 calc(.08 + var(--p) * .92);
-    will-change: scale;
-}
-
-.calda-steps li {
+.calda-eyebrow {
     display: flex;
-    gap: 14px;
-    align-items: baseline;
-    opacity: .38;
-    translate: 0 4px;
-    transition: opacity .5s var(--ease-out), translate .5s var(--ease-out);
-}
-
-.calda-steps li.is-on {
-    opacity: 1;
-    translate: 0 0;
-}
-
-.calda-step-num {
+    align-items: center;
+    gap: 12px;
     font-size: .72rem;
     font-weight: 700;
-    letter-spacing: .14em;
-    color: #e0a050;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
 }
 
-.calda-steps strong {
+.calda-eyebrow span {
+    padding: 4px 10px;
+    border: 1px solid rgba(227, 163, 86, .5);
+    border-radius: var(--radius-pill);
+    color: var(--caramel);
+    letter-spacing: .12em;
+}
+
+.calda-title {
+    margin: clamp(14px, 2.4vh, 22px) 0 clamp(14px, 2.4vh, 22px);
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 6.2vw, 6.4rem);
+    font-weight: 800;
+    line-height: .86;
+    letter-spacing: .005em;
+    text-transform: uppercase;
+    color: var(--cream);
+}
+
+.calda-title span {
     display: block;
-    font-size: 1.05rem;
+    color: var(--caramel);
+}
+
+.calda-notes {
+    display: grid;
+    gap: 2px;
+    padding-block: 14px;
+    border-block: 1px solid rgba(246, 231, 210, .14);
+    margin-bottom: clamp(14px, 2.4vh, 22px);
+}
+
+.calda-notes small {
+    font-size: .7rem;
     font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+}
+
+.calda-notes em {
+    font-family: var(--font-serif);
+    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
     font-style: italic;
+    font-weight: 500;
+    color: var(--cream);
 }
 
-.calda-steps li span:not(.calda-step-num) {
-    display: block;
-    font-size: .9rem;
-    color: #cdb8a4;
+.calda-desc {
+    max-width: 38ch;
+    font-size: .98rem;
+    line-height: 1.65;
+    color: var(--cream-soft);
+    margin-bottom: clamp(18px, 3.4vh, 30px);
 }
 
-/* --- copo: o maior que a tela comporta --- */
+.calda-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 22px;
+}
+
+.btn-caramel {
+    background-color: var(--caramel);
+    color: #23140a;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
+}
+
+.btn-caramel:hover {
+    background-color: #f0b468;
+    transform: translateY(-3px);
+}
+
+/* some quando a calda começa a cair: o convite já foi aceito */
+.calda-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    opacity: calc(1 - var(--p) * 4);
+}
+
+/* --- copo: tão alto quanto a tela permite --- */
 .calda-visual {
     position: relative;
     z-index: 1;
-    width: min(100%, 760px, calc(100svh - 150px));
+    height: min(calc(100svh - 150px), 900px);
+    aspect-ratio: 1024 / 1536;
     justify-self: center;
+}
+
+/* disco âmbar: o caramelo sobe dentro dele conforme a calda cai. O
+   nível é uma camada que só desliza (translate), sem redesenhar */
+.calda-disc {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 104%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #5b3519 0%, #3a2213 58%, #2a180d 100%);
+    box-shadow: inset 0 0 0 1px rgba(227, 163, 86, .22);
+}
+
+.calda-disc::before {
+    content: '';
+    position: absolute;
+    inset: -5%;
+    border-radius: 50%;
+    border: 1px dashed rgba(227, 163, 86, .25);
+}
+
+.calda-disc::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(216, 148, 72, 0) 0%, #d89448 7%, #a8641f 70%, #7c4314 100%);
+    opacity: .55;
+    translate: 0 calc((1 - var(--p)) * 100%);
+    will-change: translate;
 }
 
 /* sombra no "chão" sob o copo */
 .calda-floor {
     position: absolute;
     left: 50%;
-    bottom: 1%;
-    width: 46%;
-    height: 7%;
+    bottom: 3%;
+    width: 52%;
+    height: 6%;
     translate: -50% 0;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent);
+    background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent);
     filter: blur(6px);
 }
 
 .calda-photo,
 .calda-canvas {
+    position: absolute;
+    left: 0;
     width: 100%;
-    aspect-ratio: 1;
     object-fit: contain;
 }
 
 /* sombra só na foto, que é parada. No canvas ela seria recalculada a cada
-   quadro desenhado — um desfoque de 40px sobre 600x900px, 60 vezes por
-   segundo. A sombra do chão (.calda-floor) já ancora o copo */
+   quadro desenhado. A sombra do chão (.calda-floor) já ancora o copo */
 .calda-photo {
+    top: 0;
+    height: 100%;
     filter: drop-shadow(0 30px 40px rgba(0, 0, 0, .5));
-}
-
-.calda-photo {
-    position: relative;
-    display: block;
     translate: 0 var(--art-shift, 0);
     scale: var(--art-scale, 1);
 }
 
-/* O canvas tem a altura da foto mais 420px por cima (1956 = 1536 + 420),
-   ancorado embaixo. Com contain, a escala é a mesma da foto porque as
-   duas caixas usam a altura; a normalização de arte é corrigida para a
-   caixa maior: o deslocamento em % é proporcional à altura e o centro da
-   escala é o centro da foto, que fica a 60,74% do canvas. */
+/* O canvas tem a altura da foto mais um trecho por cima, ancorado
+   embaixo: a razão entre os dois vem do script (--calda-extra). A
+   normalização de arte é corrigida para a caixa maior: o deslocamento
+   em % é proporcional à altura e o centro da escala é o centro da foto */
 .calda-canvas {
-    position: absolute;
-    inset: auto 0 0 0;
-    height: calc(100% * 1956 / 1536);
-    aspect-ratio: auto;
-    transform-origin: 50% 60.74%;
-    translate: 0 calc(var(--art-shift, 0%) * 1536 / 1956);
+    --calda-extra: 1.2734;
+    bottom: 0;
+    height: calc(100% * var(--calda-extra));
+    transform-origin: 50% calc(100% - 50% / var(--calda-extra));
+    translate: 0 calc(var(--art-shift, 0%) / var(--calda-extra));
     scale: var(--art-scale, 1);
     visibility: hidden;
     pointer-events: none;
@@ -2183,66 +2174,227 @@ footer {
     visibility: hidden;
 }
 
+/* --- coluna das camadas --- */
+.calda-side {
+    position: relative;
+    z-index: 2;
+}
+
+.calda-label {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--cream-soft);
+    margin-bottom: 10px;
+}
+
+.calda-layers {
+    list-style: none;
+    display: grid;
+}
+
+.calda-layers li {
+    display: grid;
+    grid-template-columns: 2.2em 1fr;
+    align-items: baseline;
+    padding-block: 2px 8px;
+    color: rgba(246, 231, 210, .26);
+    transition: color .45s var(--ease-out);
+}
+
+.calda-layer-num {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+}
+
+.calda-layers strong {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.5vw, 2.4rem);
+    font-weight: 700;
+    line-height: 1.02;
+    text-transform: uppercase;
+}
+
+/* a descrição só abre na camada da vez. Isso muda o layout só três
+   vezes na rolagem inteira (uma por camada), não a cada quadro */
+.calda-layer-desc {
+    grid-column: 2;
+    max-height: 0;
+    overflow: hidden;
+    font-size: .9rem;
+    line-height: 1.45;
+    color: var(--cream-soft);
+    opacity: 0;
+    transition: max-height .45s var(--ease-out), opacity .45s var(--ease-out);
+}
+
+.calda-layers li.is-done {
+    color: rgba(246, 231, 210, .5);
+}
+
+.calda-layers li.is-active {
+    color: var(--cream);
+}
+
+.calda-layers li.is-active .calda-layer-num {
+    color: var(--caramel);
+}
+
+.calda-layers li.is-active .calda-layer-desc {
+    max-height: 3em;
+    opacity: 1;
+}
+
+.calda-progress {
+    display: block;
+    height: 2px;
+    margin: clamp(14px, 2.6vh, 22px) 0 clamp(16px, 3vh, 26px);
+    border-radius: 2px;
+    background-color: rgba(246, 231, 210, .12);
+    overflow: hidden;
+}
+
+.calda-progress span {
+    display: block;
+    height: 100%;
+    background-color: var(--caramel);
+    transform-origin: left;
+    scale: calc(.04 + var(--p) * .96) 1;
+    will-change: scale;
+}
+
+.calda-spec div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 10px;
+    border-top: 1px solid rgba(246, 231, 210, .14);
+    font-size: .86rem;
+}
+
+.calda-spec div:last-child {
+    border-bottom: 1px solid rgba(246, 231, 210, .14);
+}
+
+.calda-spec dt {
+    color: var(--cream-soft);
+}
+
+.calda-spec dd {
+    font-weight: 600;
+    text-align: right;
+}
+
 .bean-ca-1 {
     --rot: 30deg;
-    --d: .6;
-    top: 18%;
-    left: 3%;
-    width: 44px;
+    top: 20%;
+    left: 2%;
+    width: 40px;
 }
 
 .bean-ca-2 {
     --rot: -60deg;
-    --d: .8;
-    bottom: 14%;
-    left: 46%;
-    width: 36px;
+    bottom: 8%;
+    left: 22%;
+    width: 34px;
 }
 
 .leaf-ca-1 {
     --rot: 140deg;
-    --d: .5;
-    top: 14%;
-    right: 5%;
-    width: 52px;
+    top: 16%;
+    right: 3%;
+    width: 50px;
 }
 
-@media (min-width: 900px) {
+@media (min-width: 1000px) {
     .calda-stage {
-        grid-template-columns: minmax(300px, .8fr) 1.2fr;
+        grid-template-columns: minmax(280px, 1fr) auto minmax(240px, .82fr);
+        gap: clamp(32px, 4vw, 72px);
     }
 }
 
-/* celular: copo em cima, grande; a palavra fica atrás dele, não do título;
-   os passos saem para o texto caber abaixo do copo */
-@media (max-width: 899px) {
+/* celular e tablet: copo em cima, grande; título e camadas embaixo.
+   A descrição e a ficha técnica saem para tudo caber numa tela */
+@media (max-width: 999px) {
     .calda-stage {
         align-content: center;
-        gap: 6px;
-        padding-top: clamp(72px, 10vh, 96px);
+        justify-items: center;
+        gap: 10px;
+        padding-top: clamp(76px, 11vh, 100px);
+        text-align: center;
     }
 
     .calda-visual {
         order: -1;
-        width: min(92%, 58svh);
+        height: min(48svh, 520px);
     }
 
-    .calda-word {
-        left: 50%;
-        top: 36%;
-        font-size: 26vw;
+    .calda-eyebrow,
+    .calda-cta {
+        justify-content: center;
     }
 
-    .calda-steps {
+    .calda-title {
+        margin-block: 10px 10px;
+        font-size: clamp(2.4rem, 11vw, 4rem);
+    }
+
+    .calda-title span {
+        display: inline;
+    }
+
+    .calda-notes {
+        border: 0;
+        padding: 0;
+        margin-bottom: 12px;
+    }
+
+    .calda-desc,
+    .calda-spec,
+    .calda-label,
+    .calda-progress,
+    .calda-layer-desc,
+    .calda-hint {
         display: none;
     }
 
-    .calda-info .title {
-        margin-top: 10px;
+    /* camadas viram uma linha de três etiquetas */
+    .calda-layers {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
     }
 
-    .calda-kicker {
-        margin-bottom: 14px;
+    .calda-layers li {
+        display: block;
+        padding: 5px 11px;
+        border: 1px solid rgba(246, 231, 210, .16);
+        border-radius: var(--radius-pill);
+    }
+
+    .calda-layers li.is-active {
+        border-color: var(--caramel);
+    }
+
+    .calda-layer-num {
+        display: none;
+    }
+
+    .calda-layers strong {
+        font-size: .82rem;
+        letter-spacing: .04em;
+        white-space: nowrap;
+    }
+
+    .calda-side {
+        order: 2;
+    }
+
+    .bean-ca-2 {
+        display: none;
     }
 
     .calda-track {
@@ -2250,7 +2402,7 @@ footer {
     }
 }
 
-/* sem animação: trilho curto, foto final parada, palavra cheia */
+/* sem animação: trilho curto, foto final parada, camadas acesas */
 @media (prefers-reduced-motion: reduce) {
     .band--caramel {
         --p: 1;
@@ -2265,9 +2417,13 @@ footer {
         height: auto;
     }
 
-    .calda-steps li {
+    .calda-layers li {
+        color: var(--cream);
+    }
+
+    .calda-layer-desc {
+        max-height: none;
         opacity: 1;
-        translate: none;
     }
 }
 
@@ -2505,7 +2661,6 @@ img.deco-extra {
 .wordmark-text {
     font-family: var(--font-sans);
     font-weight: 900;
-    font-style: italic;
     font-size: 228px;
     letter-spacing: 0;
 }

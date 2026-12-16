@@ -448,8 +448,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const CALDA = {
         path: 'src/images/calda/',
         frames: 97,
-        // em pixels do PNG, já somados os 420px que o canvas tem a mais
-        // em cima para caber o fio de caramelo caindo
+        // o canvas é a foto (w x photoH) com mais um trecho por cima, para
+        // caber o fio de caramelo caindo: altura total h
+        w: 1024,
+        h: 1956,
+        photoH: 1536,
+        // onde os quadros caem, em pixels desse canvas
         rect: [160.14, 0.41, 679.16, 1851.88]
     };
 
@@ -458,7 +462,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const caldaVisual = document.querySelector('.calda-visual');
     const caldaCanvas = document.querySelector('.calda-canvas');
     const caldaPhoto = document.querySelector('.calda-photo');
-    const caldaSteps = Array.from(document.querySelectorAll('.calda-steps li'));
+    const caldaLayers = Array.from(document.querySelectorAll('.calda-layers li'));
     const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
     let caldaFrames = null;
     let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)
@@ -484,7 +488,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(p - caldaP) >= 0.001) {
             caldaP = p;
             caldaSection.style.setProperty('--p', p.toFixed(3));
-            caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+            // uma camada por terço da calda; as que já passaram ficam meio acesas
+            const active = Math.min(caldaLayers.length - 1, Math.floor(p * caldaLayers.length));
+            caldaLayers.forEach((layer, i) => {
+                layer.classList.toggle('is-active', i === active);
+                layer.classList.toggle('is-done', i < active);
+            });
         }
         if (!caldaFrames) return;
         const last = caldaFrames.length - 1;
@@ -494,7 +503,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const i = Math.floor(pos);
         const mix = pos - i;
         const [x, y, w, h] = CALDA.rect;
-        caldaCtx.clearRect(0, 0, 1024, 1956);
+        caldaCtx.clearRect(0, 0, CALDA.w, CALDA.h);
         caldaCtx.globalAlpha = 1;
         caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
         if (mix > 0.02 && i < last) {
@@ -511,10 +520,10 @@ document.addEventListener('DOMContentLoaded', function () {
         const cssW = caldaCanvas.clientWidth;
         if (!cssW) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        // com contain, o PNG ocupa a altura da caixa: escala = altura / 1956
-        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / 1956);
-        caldaCanvas.width = Math.round(1024 * k);
-        caldaCanvas.height = Math.round(1956 * k);
+        // a caixa tem a proporção do canvas: escala = altura exibida / altura
+        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / CALDA.h);
+        caldaCanvas.width = Math.round(CALDA.w * k);
+        caldaCanvas.height = Math.round(CALDA.h * k);
         caldaCtx.setTransform(k, 0, 0, k, 0, 0);
         caldaCtx.imageSmoothingEnabled = true;
         caldaCtx.imageSmoothingQuality = 'medium';
@@ -562,8 +571,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    if (caldaCanvas) {
+        caldaCanvas.width = CALDA.w;
+        caldaCanvas.height = CALDA.h;
+        caldaCanvas.style.setProperty('--calda-extra', (CALDA.h / CALDA.photoH).toFixed(4));
+    }
+
     if (caldaSection && caldaTrack && !motionOff.matches) {
-        // palavra, brilho e passos funcionam mesmo sem os quadros
+        // disco, progresso e camadas funcionam mesmo sem os quadros
         scrollHooks.push(caldaScroll);
         caldaScroll();
 
