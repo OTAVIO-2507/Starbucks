@@ -31,11 +31,11 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Design tokens centralizados em `variables.css`
 - Página parada: o único movimento contínuo são os grãos e as folhas da hero, que seguem o mouse enquanto ele passa por cima dela, conforme a distância da câmera — os de perto andam mais e desfocam
 - Grãos e folhas são fotos geradas no Seedream 5.5 sobre fundo azul liso e recortadas uma a uma (14 grãos e 10 folhas, 360 KB no total)
-- Copo da hero parado, com brilho no plástico e sombra projetada no painel colorido
+- Copo da hero parado, com sombra projetada no painel colorido. As fotos dos produtos passaram por uma correção de tom (meios-tons mais densos, brancos sem estourar, um pouco mais de cor), porque saíram claras e leitosas demais
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 - Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
 - Cada bebida pinta a hero com a própria cor (campo, painel, subtítulo e miniatura ativa), com transição suave
-- Seção Caramel Macchiato presa na tela: a rolagem derrama a calda no copo (descer derrama, subir devolve), com 97 quadros de um vídeo do Seedance 2.5 em 1080p, a partir de uma foto 3K do Seedream 5.5. O caramelo sobe num disco atrás do copo e as camadas (espresso, leite e baunilha, calda) acendem uma por vez, ao lado de uma ficha técnica
+- Seção Caramel Macchiato presa na tela: a rolagem derrama a calda no copo (descer derrama, subir devolve), com 97 quadros de um vídeo do Seedance 2.5 em 1080p, a partir de uma foto 3K do Seedream 5.5. O caramelo sobe num painel de cor atrás do copo, como o da hero, e as etapas (espresso, leite e baunilha, calda) acendem uma por vez numa trilha numerada igual à da origem
 
 ## Decisões de projeto
 
@@ -62,7 +62,7 @@ Algumas escolhas que não são óbvias pelo código:
 | HTML5 | Estrutura semântica da página |
 | CSS3 | Variáveis de design, media queries e animações customizadas |
 | JavaScript | Interações da navbar e animações |
-| Google Fonts | Barlow Condensed (títulos), Hanken Grotesk (texto) e Lora itálica (acentos): substitutas livres da Pike, SoDo Sans e Lander, as fontes exclusivas da Starbucks |
+| Google Fonts | Nunito Sans em tudo: substituta livre da SoDo Sans, a fonte exclusiva que a Starbucks usa em quase todo o site. Hierarquia por peso e tamanho, títulos em 800 com só a primeira letra maiúscula |
 
 ## Como executar
 

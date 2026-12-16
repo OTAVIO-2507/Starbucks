@@ -461,7 +461,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const caldaVisual = document.querySelector('.calda-visual');
     const caldaCanvas = document.querySelector('.calda-canvas');
     const caldaBody = document.querySelector('.calda-body');
-    const caldaLayers = Array.from(document.querySelectorAll('.calda-layers li'));
+    const caldaLayers = Array.from(document.querySelectorAll('.calda-steps li'));
     const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
     let caldaFrames = null;
     let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)

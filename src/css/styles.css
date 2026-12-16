@@ -178,11 +178,10 @@ img[src$="products/8.webp"] {
 
 .title {
     font-family: var(--font-display);
-    font-size: clamp(2.5rem, 5.6vw, 4.2rem);
+    font-size: clamp(2.3rem, 4.8vw, 3.8rem);
     font-weight: 800;
-    line-height: .95;
-    letter-spacing: .01em;
-    text-transform: uppercase;
+    line-height: 1.02;
+    letter-spacing: -.025em;
     text-wrap: balance;
     color: var(--ink-900);
 }
@@ -200,11 +199,10 @@ img[src$="products/8.webp"] {
 }
 
 .subtitle {
-    font-family: var(--font-serif);
-    font-size: clamp(1.35rem, 2.2vw, 1.8rem);
+    font-family: var(--font-sans);
+    font-size: clamp(1.05rem, 1.5vw, 1.2rem);
     color: var(--ink-700);
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 700;
 }
 
 .section-head {
@@ -613,31 +611,29 @@ footer {
 }
 
 .home-subtitle {
-    font-family: var(--font-serif);
-    font-size: clamp(1.1rem, 1.7vw, 1.35rem);
+    font-family: var(--font-sans);
+    font-size: clamp(1rem, 1.3vw, 1.15rem);
     line-height: 1.2;
     /* um pouco mais claro que o painel, para ler bem no campo escuro */
     color: color-mix(in srgb, var(--hero-panel) 60%, white);
     transition: color .9s var(--ease-out);
     margin-bottom: 20px;
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 700;
 }
 
 /* peso misto: as palavras de ligação leves, as que importam pesadas */
 .home-title {
     font-family: var(--font-display);
-    font-size: clamp(2.7rem, 1.5rem + 4.4vw, 5rem);
+    font-size: clamp(2.5rem, 1.3rem + 3.8vw, 4.4rem);
     font-weight: 800;
-    line-height: .92;
-    letter-spacing: 0;
-    text-transform: uppercase;
+    line-height: 1;
+    letter-spacing: -.03em;
     overflow-wrap: break-word;
     margin-bottom: 22px;
 }
 
 .home-title .lt {
-    font-weight: 500;
+    font-weight: 800;
 }
 
 .home-description {
@@ -758,9 +754,9 @@ footer {
     writing-mode: vertical-rl;
     rotate: 180deg;
     font-size: clamp(2.9rem, 6.4vw, 5.6rem);
-    font-weight: 800;
+    font-weight: 900;
     line-height: 1;
-    letter-spacing: .02em;
+    letter-spacing: -.01em;
     text-transform: uppercase;
 }
 
@@ -1060,11 +1056,10 @@ footer {
 
 .spotlight-title {
     font-family: var(--font-display);
-    font-size: clamp(2.1rem, 4.1vw, 3.4rem);
+    font-size: clamp(2rem, 3.6vw, 3rem);
     font-weight: 800;
-    line-height: .95;
-    letter-spacing: .01em;
-    text-transform: uppercase;
+    line-height: 1.02;
+    letter-spacing: -.025em;
     margin-bottom: 18px;
 }
 
@@ -1359,13 +1354,12 @@ footer {
 }
 
 .flavor-list h3 {
-    font-family: var(--font-serif);
-    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    font-family: var(--font-sans);
+    font-size: clamp(1.15rem, 1.6vw, 1.3rem);
     line-height: 1.15;
     color: var(--white);
     margin-bottom: 6px;
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 800;
 }
 
 .flavor-list li p {
@@ -1532,23 +1526,21 @@ footer {
 
 .product-card h3 {
     font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 700;
-    line-height: 1.05;
-    letter-spacing: .02em;
-    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.01em;
 }
 
 .product-card h3 span {
     display: block;
     margin-top: 4px;
-    font-family: var(--font-serif);
-    font-size: 1.05rem;
+    font-family: var(--font-sans);
+    font-size: .9rem;
     line-height: 1.1;
     text-transform: none;
     color: var(--ink-500);
-    font-style: italic;
-    font-weight: 400;
+    font-weight: 600;
 }
 
 .products-empty {
@@ -1681,13 +1673,12 @@ footer {
 }
 
 .origin-trail h3 {
-    font-family: var(--font-serif);
-    font-size: clamp(1.25rem, 2vw, 1.55rem);
+    font-family: var(--font-sans);
+    font-size: clamp(1.1rem, 1.5vw, 1.25rem);
     line-height: 1.15;
     color: var(--white);
     margin-bottom: 6px;
-    font-style: italic;
-    font-weight: 500;
+    font-weight: 800;
 }
 
 .origin-trail li p {
@@ -1855,16 +1846,15 @@ footer {
     top: 4px;
     left: 50%;
     translate: -50% 0;
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-size: 6rem;
     line-height: 1;
     color: var(--mint-300);
 }
 
 .testimonial-text {
-    font-family: var(--font-serif);
     position: relative;
-    font-style: italic;
+    font-style: normal;
     font-weight: 400;
     font-size: clamp(1.1rem, 2.2vw, 1.5rem);
     line-height: 1.55;
@@ -1932,28 +1922,16 @@ footer {
 /* ======================= CALDA (rolagem) =======================
    A faixa é alta (o "trilho"); dentro dela o palco fica preso na
    tela com position: sticky. O script publica --p (0 → 1), o quanto
-   da calda já caiu, já suavizado: o canvas escolhe o quadro e o CSS
-   usa o mesmo número para subir o caramelo no disco, encher a barra
-   de progresso e acender a camada da vez.
+   da calda já caiu, já suavizado: o canvas escolhe o quadro, o painel
+   enche de caramelo e a etapa da vez acende.
 
-   Composição em três colunas, com referências de lojas de café:
-   - copo grande no centro, protagonista (Oatly);
-   - "tem gosto de" em serifada itálica e ficha técnica com linhas
-     finas (Assembly Coffee);
-   - lista de ingredientes grande, em que só o da vez acende e os
-     outros ficam apagados (KÖPPEN). */
+   A seção fala a mesma língua do resto do site: etiqueta, título com
+   destaque colorido, trilha numerada como a da origem, botão verde e
+   um painel de cor atrás do copo, como o da hero. */
 
-.band--caramel {
+.band--cream {
     --p: 0;
-    --caramel: #e3a356;
-    --caramel-deep: #b8732c;
-    --cream: #f6e7d2;
-    --cream-soft: #cdb8a4;
-    background:
-        radial-gradient(70% 90% at 50% 60%, #3d2414 0%, transparent 70%),
-        linear-gradient(180deg, #170e08 0%, #21150c 55%, #140c07 100%);
-    color: var(--cream);
-    padding-bottom: var(--seam);
+    background-color: var(--cream-100);
 }
 
 .calda-track {
@@ -1968,112 +1946,109 @@ footer {
     height: 100svh;
     display: grid;
     align-items: center;
-    gap: clamp(20px, 3vw, 56px);
+    gap: clamp(28px, 6vw, 110px);
     padding-block: clamp(96px, 13vh, 120px) clamp(16px, 4vh, 40px);
 }
 
-/* --- coluna do texto --- */
 .calda-info {
     position: relative;
     z-index: 2;
+    max-width: 520px;
 }
 
-.calda-eyebrow {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--cream-soft);
+.calda-info .pill-new {
+    display: inline-block;
+    background-color: var(--caramel-500);
+    margin-bottom: 18px;
 }
 
-.calda-eyebrow span {
-    padding: 4px 10px;
-    border: 1px solid rgba(227, 163, 86, .5);
-    border-radius: var(--radius-pill);
-    color: var(--caramel);
-    letter-spacing: .12em;
+.calda-info .title {
+    margin-bottom: 16px;
 }
 
-.calda-title {
-    margin: clamp(14px, 2.4vh, 22px) 0 clamp(14px, 2.4vh, 22px);
-    font-family: var(--font-display);
-    font-size: clamp(3rem, 6.2vw, 6.4rem);
-    font-weight: 800;
-    line-height: .86;
-    letter-spacing: .005em;
-    text-transform: uppercase;
-    color: var(--cream);
+.band--cream .title span {
+    color: var(--caramel-700);
 }
 
-.calda-title span {
-    display: block;
-    color: var(--caramel);
+.calda-lead {
+    font-size: 1.06rem;
+    color: var(--ink-500);
+    text-wrap: pretty;
+    margin-bottom: clamp(24px, 3.6vh, 34px);
 }
 
-.calda-notes {
+/* --- etapas: a trilha numerada da origem, em tons de caramelo --- */
+.calda-steps {
+    list-style: none;
     display: grid;
-    gap: 2px;
-    padding-block: 14px;
-    border-block: 1px solid rgba(246, 231, 210, .14);
-    margin-bottom: clamp(14px, 2.4vh, 22px);
+    margin-bottom: clamp(24px, 4vh, 36px);
 }
 
-.calda-notes small {
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--cream-soft);
+.calda-steps li {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 18px;
+    padding-bottom: clamp(14px, 2.4vh, 22px);
+    opacity: .5;
+    transition: opacity .4s var(--ease-out);
 }
 
-.calda-notes em {
-    font-family: var(--font-serif);
-    font-size: clamp(1.15rem, 1.6vw, 1.4rem);
-    font-style: italic;
-    font-weight: 500;
-    color: var(--cream);
+.calda-steps li:last-child {
+    padding-bottom: 0;
 }
 
-.calda-desc {
-    max-width: 38ch;
-    font-size: .98rem;
-    line-height: 1.65;
-    color: var(--cream-soft);
-    margin-bottom: clamp(18px, 3.4vh, 30px);
+/* fio pontilhado ligando uma etapa à seguinte */
+.calda-steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 48px;
+    bottom: 4px;
+    border-left: 1.5px dashed var(--caramel-200);
 }
 
-.calda-cta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px 22px;
+.calda-num {
+    grid-row: 1 / span 2;
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    border: 1.5px solid var(--caramel-200);
+    background-color: var(--white);
+    font-size: .8rem;
+    font-weight: 800;
+    color: var(--caramel-700);
+    transition: background-color .4s var(--ease-out), border-color .4s var(--ease-out), color .4s var(--ease-out);
 }
 
-.btn-caramel {
-    background-color: var(--caramel);
-    color: #23140a;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, .3);
+.calda-steps h3 {
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--ink-900);
+    margin-top: 2px;
 }
 
-.btn-caramel:hover {
-    background-color: #f0b468;
-    transform: translateY(-3px);
+.calda-steps li p {
+    font-size: .95rem;
+    color: var(--ink-500);
 }
 
-/* some quando a calda começa a cair: o convite já foi aceito */
-.calda-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .16em;
-    text-transform: uppercase;
-    color: var(--cream-soft);
-    opacity: calc(1 - var(--p) * 4);
+.calda-steps li.is-done,
+.calda-steps li.is-active {
+    opacity: 1;
+}
+
+.calda-steps li.is-done .calda-num {
+    border-color: var(--caramel-500);
+}
+
+.calda-steps li.is-active .calda-num {
+    background-color: var(--caramel-500);
+    border-color: var(--caramel-500);
+    color: var(--white);
 }
 
 /* --- copo: tão alto quanto a tela permite ---
@@ -2083,55 +2058,33 @@ footer {
 .calda-visual {
     position: relative;
     z-index: 1;
-    height: min(calc(100svh - 120px), 940px);
+    height: min(calc(100svh - 120px), 900px);
     aspect-ratio: 800 / 1780;
     justify-self: center;
 }
 
-/* disco âmbar: o caramelo sobe dentro dele conforme a calda cai. O
-   nível é uma camada que só desliza (translate), sem redesenhar */
-.calda-disc {
+/* painel de cor atrás do copo, com os cantos do painel da hero. O
+   caramelo sobe dentro dele conforme a calda cai: uma camada que só
+   desliza (translate), sem redesenhar */
+.calda-panel {
     position: absolute;
     left: 50%;
-    top: 58%;
-    width: 166%;
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 50%;
+    top: 24%;
+    bottom: 2%;
+    width: 170%;
+    translate: -50% 0;
+    border-radius: clamp(52px, 6vw, 96px);
     overflow: hidden;
-    background: radial-gradient(circle at 50% 38%, #5b3519 0%, #3a2213 58%, #2a180d 100%);
-    box-shadow: inset 0 0 0 1px rgba(227, 163, 86, .22);
+    background-color: var(--caramel-200);
 }
 
-.calda-disc::before {
-    content: '';
-    position: absolute;
-    inset: -5%;
-    border-radius: 50%;
-    border: 1px dashed rgba(227, 163, 86, .25);
-}
-
-.calda-disc::after {
+.calda-panel::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(216, 148, 72, 0) 0%, #d89448 7%, #a8641f 70%, #7c4314 100%);
-    opacity: .55;
+    background-color: var(--caramel-500);
     translate: 0 calc((1 - var(--p)) * 100%);
     will-change: translate;
-}
-
-/* sombra no "chão" sob o copo */
-.calda-floor {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    width: 92%;
-    height: 4%;
-    translate: -50% 0;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(0, 0, 0, .6), transparent);
-    filter: blur(6px);
 }
 
 /* foto, corpo e canvas dividem a mesma caixa e o mesmo sistema de
@@ -2148,6 +2101,13 @@ footer {
 .calda-photo,
 .calda-body {
     height: 100%;
+}
+
+/* sombra só nas imagens paradas: no canvas ela seria recalculada a cada
+   quadro desenhado */
+.calda-photo,
+.calda-body {
+    filter: drop-shadow(0 24px 30px rgba(60, 30, 6, .28));
 }
 
 /* O canvas cobre só o topo do copo (880 das 1780 linhas): é ali que o
@@ -2176,227 +2136,88 @@ footer {
     visibility: hidden;
 }
 
-/* --- coluna das camadas --- */
-.calda-side {
-    position: relative;
-    z-index: 2;
-}
-
-.calda-label {
-    font-size: .7rem;
-    font-weight: 700;
-    letter-spacing: .2em;
-    text-transform: uppercase;
-    color: var(--cream-soft);
-    margin-bottom: 10px;
-}
-
-.calda-layers {
-    list-style: none;
-    display: grid;
-}
-
-.calda-layers li {
-    display: grid;
-    grid-template-columns: 2.2em 1fr;
-    align-items: baseline;
-    padding-block: 2px 8px;
-    color: rgba(246, 231, 210, .26);
-    transition: color .45s var(--ease-out);
-}
-
-.calda-layer-num {
-    font-size: .72rem;
-    font-weight: 700;
-    letter-spacing: .1em;
-}
-
-.calda-layers strong {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 2.5vw, 2.4rem);
-    font-weight: 700;
-    line-height: 1.02;
-    text-transform: uppercase;
-}
-
-/* a descrição só abre na camada da vez. Isso muda o layout só três
-   vezes na rolagem inteira (uma por camada), não a cada quadro */
-.calda-layer-desc {
-    grid-column: 2;
-    max-height: 0;
-    overflow: hidden;
-    font-size: .9rem;
-    line-height: 1.45;
-    color: var(--cream-soft);
-    opacity: 0;
-    transition: max-height .45s var(--ease-out), opacity .45s var(--ease-out);
-}
-
-.calda-layers li.is-done {
-    color: rgba(246, 231, 210, .5);
-}
-
-.calda-layers li.is-active {
-    color: var(--cream);
-}
-
-.calda-layers li.is-active .calda-layer-num {
-    color: var(--caramel);
-}
-
-.calda-layers li.is-active .calda-layer-desc {
-    max-height: 3em;
-    opacity: 1;
-}
-
-.calda-progress {
-    display: block;
-    height: 2px;
-    margin: clamp(14px, 2.6vh, 22px) 0 clamp(16px, 3vh, 26px);
-    border-radius: 2px;
-    background-color: rgba(246, 231, 210, .12);
-    overflow: hidden;
-}
-
-.calda-progress span {
-    display: block;
-    height: 100%;
-    background-color: var(--caramel);
-    transform-origin: left;
-    scale: calc(.04 + var(--p) * .96) 1;
-    will-change: scale;
-}
-
-.calda-spec div {
-    display: flex;
-    justify-content: space-between;
-    gap: 16px;
-    padding-block: 10px;
-    border-top: 1px solid rgba(246, 231, 210, .14);
-    font-size: .86rem;
-}
-
-.calda-spec div:last-child {
-    border-bottom: 1px solid rgba(246, 231, 210, .14);
-}
-
-.calda-spec dt {
-    color: var(--cream-soft);
-}
-
-.calda-spec dd {
-    font-weight: 600;
-    text-align: right;
+.leaf-ca-1 {
+    --rot: 140deg;
+    top: 14%;
+    right: 3%;
+    width: 54px;
 }
 
 .bean-ca-1 {
     --rot: 30deg;
-    top: 20%;
-    left: 2%;
-    width: 40px;
-}
-
-.bean-ca-2 {
-    --rot: -60deg;
     bottom: 12%;
-    right: 4%;
-    width: 34px;
+    left: 3%;
+    width: 38px;
 }
 
-.leaf-ca-1 {
-    --rot: 140deg;
-    top: 16%;
-    right: 3%;
-    width: 50px;
-}
-
-@media (min-width: 1000px) {
+@media (min-width: 900px) {
     .calda-stage {
-        grid-template-columns: minmax(280px, 1fr) auto minmax(240px, .82fr);
-        gap: clamp(32px, 4vw, 72px);
+        grid-template-columns: minmax(300px, 520px) 1fr;
     }
 }
 
-/* celular e tablet: copo em cima, grande; título e camadas embaixo.
-   A descrição e a ficha técnica saem para tudo caber numa tela */
-@media (max-width: 999px) {
+/* celular e tablet: copo em cima; embaixo, título e as etapas como
+   etiquetas (o mesmo desenho dos filtros do menu). O texto de apoio e
+   as descrições saem para tudo caber numa tela */
+@media (max-width: 899px) {
     .calda-stage {
         align-content: center;
-        justify-items: center;
-        gap: 10px;
+        gap: 18px;
         padding-top: clamp(76px, 11vh, 100px);
-        text-align: center;
     }
 
     .calda-visual {
         order: -1;
-        height: min(52svh, 560px);
+        height: min(46svh, 520px);
     }
 
-    .calda-eyebrow,
-    .calda-cta {
-        justify-content: center;
-    }
-
-    .calda-title {
-        margin-block: 10px 10px;
-        font-size: clamp(2.4rem, 11vw, 4rem);
-    }
-
-    .calda-title span {
-        display: inline;
-    }
-
-    .calda-notes {
-        border: 0;
-        padding: 0;
+    .calda-info .pill-new {
         margin-bottom: 12px;
     }
 
-    .calda-desc,
-    .calda-spec,
-    .calda-label,
-    .calda-progress,
-    .calda-layer-desc,
-    .calda-hint {
+    .calda-info .title {
+        font-size: clamp(2rem, 9vw, 2.6rem);
+        margin-bottom: 14px;
+    }
+
+    .calda-lead,
+    .calda-steps li p,
+    .calda-steps li::before,
+    .calda-num {
         display: none;
     }
 
-    /* camadas viram uma linha de três etiquetas */
-    .calda-layers {
+    .calda-steps {
         display: flex;
         flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
+        gap: 8px;
+        margin-bottom: 18px;
     }
 
-    .calda-layers li {
+    .calda-steps li {
         display: block;
-        padding: 5px 11px;
-        border: 1px solid rgba(246, 231, 210, .16);
+        padding: 7px 14px;
+        border: 1.5px solid var(--caramel-200);
         border-radius: var(--radius-pill);
+        background-color: var(--white);
+        opacity: 1;
     }
 
-    .calda-layers li.is-active {
-        border-color: var(--caramel);
-    }
-
-    .calda-layer-num {
-        display: none;
-    }
-
-    .calda-layers strong {
+    .calda-steps h3 {
+        margin: 0;
         font-size: .82rem;
-        letter-spacing: .04em;
+        font-weight: 700;
+        color: var(--ink-700);
         white-space: nowrap;
     }
 
-    .calda-side {
-        order: 2;
+    .calda-steps li.is-active {
+        background-color: var(--caramel-500);
+        border-color: var(--caramel-500);
     }
 
-    .bean-ca-2 {
-        display: none;
+    .calda-steps li.is-active h3 {
+        color: var(--white);
     }
 
     .calda-track {
@@ -2404,9 +2225,9 @@ footer {
     }
 }
 
-/* sem animação: trilho curto, foto final parada, camadas acesas */
+/* sem animação: trilho curto, foto final parada, etapas acesas */
 @media (prefers-reduced-motion: reduce) {
-    .band--caramel {
+    .band--cream {
         --p: 1;
     }
 
@@ -2419,12 +2240,7 @@ footer {
         height: auto;
     }
 
-    .calda-layers li {
-        color: var(--cream);
-    }
-
-    .calda-layer-desc {
-        max-height: none;
+    .calda-steps li {
         opacity: 1;
     }
 }
@@ -2536,20 +2352,6 @@ footer {
     z-index: 1;
 }
 
-/* brilho: uma cópia clara do copo, visível só numa faixa diagonal,
-   como luz batendo no plástico */
-.cup-sheen {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    filter: brightness(1.9) saturate(.35);
-    mix-blend-mode: screen;
-    opacity: .55;
-    -webkit-mask-image: linear-gradient(112deg, transparent 37%, #000 50%, transparent 63%);
-    mask-image: linear-gradient(112deg, transparent 37%, #000 50%, transparent 63%);
-}
-
 /* sombra projetada no painel colorido, deslocada para baixo e para a
    direita: é ela que separa o copo da parede */
 .cup-shadow {
@@ -2579,7 +2381,7 @@ footer {
 }
 
 /* com a sombra na parede, a sombra própria do copo fica só de contato */
-.cup-3d>.home-image:not(.cup-sheen) {
+.cup-3d>.home-image {
     filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
 }
 
