@@ -171,6 +171,24 @@ document.addEventListener('DOMContentLoaded', function () {
             arrow.addEventListener('click', () => showSlide(heroIndex + Number(arrow.dataset.dir)));
         });
 
+    // no celular, deslizar o dedo sobre o copo troca a bebida, como num carrossel
+    const heroVisual = document.querySelector('#home .home-visual');
+    if (heroVisual) {
+        let touchX = 0, touchY = 0;
+        heroVisual.addEventListener('touchstart', (e) => {
+            touchX = e.touches[0].clientX;
+            touchY = e.touches[0].clientY;
+        }, { passive: true });
+        heroVisual.addEventListener('touchend', (e) => {
+            const dx = e.changedTouches[0].clientX - touchX;
+            const dy = e.changedTouches[0].clientY - touchY;
+            // só gesto claramente horizontal: a rolagem vertical continua livre
+            if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+                showSlide(heroIndex + (dx < 0 ? 1 : -1));
+            }
+        }, { passive: true });
+    }
+
         heroFav.addEventListener('click', () => {
             const on = heroFav.getAttribute('aria-pressed') === 'true';
             heroFav.setAttribute('aria-pressed', String(!on));
@@ -183,6 +201,24 @@ document.addEventListener('DOMContentLoaded', function () {
     const filterButtons = Array.from(document.querySelectorAll('.filter-btn'));
     const productCards = Array.from(document.querySelectorAll('.product-card'));
     const emptyState = document.querySelector('.products-empty');
+    const cardsTrack = document.querySelector('.products-cards');
+    const cardsProgress = document.querySelector('.products-progress');
+
+    /* barra do carrossel de bebidas (celular): largura = parte visível,
+       posição = quanto já rolou */
+    function updateCardsProgress() {
+        if (!cardsTrack || !cardsProgress) return;
+        const max = cardsTrack.scrollWidth - cardsTrack.clientWidth;
+        const share = cardsTrack.scrollWidth ? cardsTrack.clientWidth / cardsTrack.scrollWidth : 1;
+        cardsProgress.style.setProperty('--sw', Math.min(1, share).toFixed(3));
+        cardsProgress.style.setProperty('--sp', max > 0 ? (cardsTrack.scrollLeft / max).toFixed(3) : '0');
+    }
+
+    if (cardsTrack) {
+        cardsTrack.addEventListener('scroll', updateCardsProgress, { passive: true });
+        window.addEventListener('resize', updateCardsProgress, { passive: true });
+        updateCardsProgress();
+    }
 
     function applyFilter(value) {
         let visible = 0;
@@ -200,9 +236,20 @@ document.addEventListener('DOMContentLoaded', function () {
             const isOn = button.dataset.filter === value;
             button.classList.toggle('active', isOn);
             button.setAttribute('aria-pressed', String(isOn));
+            // no celular a fileira de filtros rola: traz o escolhido para a vista
+            if (isOn && button.parentElement.scrollWidth > button.parentElement.clientWidth) {
+                const row = button.parentElement;
+                row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' });
+            }
         });
 
         if (emptyState) emptyState.hidden = visible > 0;
+
+        // no celular a grade é um carrossel: o filtro recomeça do primeiro card
+        if (cardsTrack) {
+            cardsTrack.scrollLeft = 0;
+            updateCardsProgress();
+        }
     }
 
     filterButtons.forEach(button => {
@@ -338,6 +385,25 @@ document.addEventListener('DOMContentLoaded', function () {
             targetY = 0;
             kickPointer();
         });
+    }
+
+    /* =============================================================
+       PEDIDO FIXO NO CELULAR
+       A barra aparece quando a hero sai da tela e some quando o rodapé
+       entra (lá o letreiro e os links já fazem esse papel). No desktop o
+       CSS nem a mostra.
+       ============================================================= */
+    const mobileCta = document.querySelector('.mobile-cta');
+    const ctaHero = document.getElementById('home');
+    const footerEl = document.querySelector('footer');
+
+    if (mobileCta && ctaHero && 'IntersectionObserver' in window) {
+        let heroOn = true, footerOn = false;
+        const syncCta = () => mobileCta.classList.toggle('is-visible', !heroOn && !footerOn);
+        new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; syncCta(); }, { threshold: 0.15 }).observe(ctaHero);
+        if (footerEl) {
+            new IntersectionObserver(([e]) => { footerOn = e.isIntersecting; syncCta(); }).observe(footerEl);
+        }
     }
 
     /* =============================================================

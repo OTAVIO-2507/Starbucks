@@ -36,6 +36,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
 - Cada bebida pinta a hero com a própria cor (campo, painel, subtítulo e miniatura ativa), com transição suave
 - Seção Caramel Macchiato presa na tela: a rolagem derrama a calda no copo (descer derrama, subir devolve), com 97 quadros de um vídeo do Seedance 2.5 em 1080p, a partir de uma foto 3K do Seedream 5.5. O copo fica sobre a mesma composição do destaque da Loja (disco claro com anel tracejado, disco de cor com traços curvos, folhas e grão), e o caramelo sobe dentro do disco de cor, e as etapas (espresso, leite e baunilha, calda) acendem uma por vez numa trilha numerada igual à da origem
+- No celular, padrões de apps de café (Starbucks, Blank Street, Zomato, Glovo, pesquisados no Mobbin): filtros do menu numa linha que desliza, bebidas num carrossel com o próximo card aparecendo pela metade e barra de progresso, barra fixa "Peça agora" que aparece depois da hero e some no rodapé, troca de bebida na hero deslizando o dedo sobre o copo, títulos à esquerda e nenhuma folha decorativa por cima do texto
 
 ## Decisões de projeto
 
