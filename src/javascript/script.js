@@ -437,28 +437,31 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* =============================================================
        CALDA NA ROLAGEM
-       Vídeo do Seedance 2.5 que começa no copo sem calda e termina na
-       foto do Caramel Macchiato. Os quadros (fundo recortado) ficam no
-       sistema de coordenadas do PNG; a posição da rolagem dentro do
-       trilho escolhe o quadro, e o seguinte entra misturado com a fração
-       que falta. Descer derrama, subir devolve.
+       Vídeo do Seedance 2.5 em 1080p que começa no copo sem calda e
+       termina na foto do Caramel Macchiato. Só o topo do copo muda (o fio
+       cai e a treliça se forma), então os quadros guardam só o topo; o
+       corpo é uma imagem fixa por baixo. A posição da rolagem dentro do
+       trilho escolhe o quadro, sempre o mais próximo.
+       Descer derrama, subir devolve.
        ============================================================= */
     const motionOff = window.matchMedia('(prefers-reduced-motion: reduce)');
     const saveData = navigator.connection && navigator.connection.saveData;
     const CALDA = {
         path: 'src/images/calda/',
         frames: 97,
-        // em pixels do PNG, já somados os 420px que o canvas tem a mais
-        // em cima para caber o fio de caramelo caindo
-        rect: [160.14, 0.41, 679.16, 1851.88]
+        // o recorte do vídeo é w x h; os quadros cobrem as primeiras topH
+        // linhas, com a borda de baixo esfumada sobre o corpo fixo
+        w: 800,
+        h: 1780,
+        topH: 880
     };
 
     const caldaSection = document.getElementById('calda');
     const caldaTrack = document.querySelector('.calda-track');
     const caldaVisual = document.querySelector('.calda-visual');
     const caldaCanvas = document.querySelector('.calda-canvas');
-    const caldaPhoto = document.querySelector('.calda-photo');
-    const caldaSteps = Array.from(document.querySelectorAll('.calda-steps li'));
+    const caldaBody = document.querySelector('.calda-body');
+    const caldaLayers = Array.from(document.querySelectorAll('.calda-layers li'));
     const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
     let caldaFrames = null;
     let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)
@@ -484,37 +487,35 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Math.abs(p - caldaP) >= 0.001) {
             caldaP = p;
             caldaSection.style.setProperty('--p', p.toFixed(3));
-            caldaSteps.forEach((step, i) => step.classList.toggle('is-on', p >= i * 0.36 - 0.01));
+            // uma camada por terço da calda; as que já passaram ficam meio acesas
+            const active = Math.min(caldaLayers.length - 1, Math.floor(p * caldaLayers.length));
+            caldaLayers.forEach((layer, i) => {
+                layer.classList.toggle('is-active', i === active);
+                layer.classList.toggle('is-done', i < active);
+            });
         }
         if (!caldaFrames) return;
-        const last = caldaFrames.length - 1;
-        const pos = p * last;
-        if (Math.abs(pos - caldaDrawn) < 0.01) return;
-        caldaDrawn = pos;
-        const i = Math.floor(pos);
-        const mix = pos - i;
-        const [x, y, w, h] = CALDA.rect;
-        caldaCtx.clearRect(0, 0, 1024, 1956);
-        caldaCtx.globalAlpha = 1;
-        caldaCtx.drawImage(caldaFrames[i], x, y, w, h);
-        if (mix > 0.02 && i < last) {
-            caldaCtx.globalAlpha = mix;
-            caldaCtx.drawImage(caldaFrames[i + 1], x, y, w, h);
-            caldaCtx.globalAlpha = 1;
-        }
+        // quadro mais próximo, sem misturar dois: o fio de caramelo muda de
+        // lugar de um quadro para o outro, e a mistura mostraria dois fios.
+        // A inércia da rolagem já deixa a troca de quadros suave
+        const i = Math.round(p * (caldaFrames.length - 1));
+        if (i === caldaDrawn) return;
+        caldaDrawn = i;
+        caldaCtx.clearRect(0, 0, CALDA.w, CALDA.topH);
+        caldaCtx.drawImage(caldaFrames[i], 0, 0, CALDA.w, CALDA.topH);
     }
 
     // o canvas guarda só os pixels que a tela mostra (tamanho exibido x
-    // densidade da tela), não os 1024x1956 do PNG: menos pixels a pintar
+    // densidade da tela), não os 800x880 do recorte: menos pixels a pintar
     // por quadro. O desenho continua em coordenadas do PNG via escala
     function sizeCalda() {
         const cssW = caldaCanvas.clientWidth;
         if (!cssW) return;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        // com contain, o PNG ocupa a altura da caixa: escala = altura / 1956
-        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / 1956);
-        caldaCanvas.width = Math.round(1024 * k);
-        caldaCanvas.height = Math.round(1956 * k);
+        // a caixa tem a proporção do canvas: escala = altura exibida / altura
+        const k = Math.min(1, (caldaCanvas.clientHeight * dpr) / CALDA.topH);
+        caldaCanvas.width = Math.round(CALDA.w * k);
+        caldaCanvas.height = Math.round(CALDA.topH * k);
         caldaCtx.setTransform(k, 0, 0, k, 0, 0);
         caldaCtx.imageSmoothingEnabled = true;
         caldaCtx.imageSmoothingQuality = 'medium';
@@ -549,11 +550,13 @@ document.addEventListener('DOMContentLoaded', function () {
             jobs.push(img.decode().then(() =>
                 window.createImageBitmap ? createImageBitmap(img) : img));
         }
+        // o corpo fixo também precisa estar pronto antes da troca
+        if (caldaBody) {
+            caldaBody.loading = 'eager';
+            jobs.push(caldaBody.decode().then(() => null));
+        }
         Promise.all(jobs).then(frames => {
-            caldaFrames = frames;
-            const ref = getComputedStyle(caldaPhoto);
-            caldaCanvas.style.setProperty('--art-scale', ref.getPropertyValue('--art-scale'));
-            caldaCanvas.style.setProperty('--art-shift', ref.getPropertyValue('--art-shift'));
+            caldaFrames = frames.slice(0, CALDA.frames);
             caldaVisual.classList.add('is-ready');
             sizeCalda();
             window.addEventListener('resize', sizeCalda, { passive: true });
@@ -562,8 +565,14 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    if (caldaCanvas) {
+        caldaCanvas.width = CALDA.w;
+        caldaCanvas.height = CALDA.topH;
+        caldaCanvas.style.setProperty('--calda-top', (CALDA.topH / CALDA.h).toFixed(4));
+    }
+
     if (caldaSection && caldaTrack && !motionOff.matches) {
-        // palavra, brilho e passos funcionam mesmo sem os quadros
+        // disco, progresso e camadas funcionam mesmo sem os quadros
         scrollHooks.push(caldaScroll);
         caldaScroll();
 
