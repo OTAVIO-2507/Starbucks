@@ -2757,3 +2757,193 @@ img.deco-extra {
         opacity: .8;
     }
 }
+
+/* ====================== CELULAR (até 767px) =====================
+   Padrões de apps de café e de lojas no celular (Starbucks, Blank
+   Street, Zomato e Glovo no Mobbin):
+   - títulos alinhados à esquerda, como o resto do texto;
+   - filtros em uma linha só, que desliza para o lado;
+   - bebidas num carrossel com o próximo card aparecendo pela metade,
+     o sinal de que há mais para o lado;
+   - pedido sempre ao alcance do polegar, numa barra fixa embaixo;
+   - nenhuma folha decorativa por cima do texto.
+   ================================================================= */
+
+.mobile-cta,
+.products-progress {
+    display: none;
+}
+
+@media (max-width: 767px) {
+
+    /* títulos e textos de abertura à esquerda */
+    .section-head {
+        text-align: left;
+        margin-inline: 0;
+    }
+
+    .section-head .section-lead {
+        margin-inline: 0;
+    }
+
+    /* folhas e grãos soltos das faixas saem: no celular eles caíam em
+       cima de títulos e parágrafos. Os que emolduram um copo ficam */
+    .band:not(#home)>.deco :is(.leaf, .bean) {
+        display: none;
+    }
+
+    /* --- menu --- */
+    .menu-filters {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 8px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        margin: 0 calc(var(--gutter) * -1) 24px;
+        padding: 4px var(--gutter) 8px;
+        scroll-padding-inline: var(--gutter);
+    }
+
+    .menu-filters::-webkit-scrollbar {
+        display: none;
+    }
+
+    .filter-btn {
+        flex: none;
+        scroll-snap-align: start;
+        padding: 10px 18px;
+    }
+
+    .products-cards {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: 64%;
+        gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 6px var(--gutter) 16px;
+        scroll-padding-inline: var(--gutter);
+    }
+
+    .products-cards::-webkit-scrollbar {
+        display: none;
+    }
+
+    .product-card {
+        scroll-snap-align: start;
+    }
+
+    .product-card img {
+        height: 150px;
+    }
+
+    /* barra fina que mostra quanto do carrossel já passou */
+    .products-progress {
+        --sp: 0;
+        --sw: .3;
+        display: block;
+        position: relative;
+        height: 3px;
+        margin-top: 4px;
+        border-radius: 3px;
+        background-color: var(--mint-200);
+        overflow: hidden;
+    }
+
+    .products-progress span {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: calc(var(--sw) * 100%);
+        border-radius: 3px;
+        background-color: var(--green-600);
+        translate: calc(var(--sp) * (1 / var(--sw) - 1) * 100%) 0;
+        will-change: translate;
+    }
+
+    /* --- hero: as miniaturas sangram até a borda e deslizam --- */
+    .hero-thumbs {
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 4px var(--gutter);
+        scroll-padding-inline: var(--gutter);
+    }
+
+    /* --- barra fixa de pedido --- */
+    .mobile-cta {
+        position: fixed;
+        z-index: 950;
+        left: 12px;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 10px 8px 8px;
+        border-radius: var(--radius-pill);
+        background-color: var(--green-800);
+        color: var(--white);
+        text-decoration: none;
+        box-shadow: 0 14px 34px rgba(6, 30, 22, .38);
+        translate: 0 calc(100% + 24px);
+        opacity: 0;
+        visibility: hidden;
+        transition: translate .45s var(--ease-out), opacity .3s var(--ease-out), visibility 0s linear .45s;
+    }
+
+    .mobile-cta.is-visible {
+        translate: 0 0;
+        opacity: 1;
+        visibility: visible;
+        transition: translate .45s var(--ease-out), opacity .3s var(--ease-out);
+    }
+
+    .mobile-cta img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background-color: var(--white);
+    }
+
+    .mobile-cta-text {
+        display: grid;
+        line-height: 1.2;
+    }
+
+    .mobile-cta-text strong {
+        font-size: .98rem;
+        font-weight: 800;
+    }
+
+    .mobile-cta-text small {
+        font-size: .78rem;
+        color: var(--on-green-soft);
+    }
+
+    .mobile-cta i {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        margin-left: auto;
+        border-radius: 50%;
+        background-color: var(--green-600);
+        font-size: .95rem;
+    }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .mobile-cta,
+    .mobile-cta.is-visible {
+        transition: none;
+    }
+}
+
+/* o Clube é todo centralizado (avatares e depoimento): o título acompanha */
+@media (max-width: 767px) {
+    #testimonials-new .section-head {
+        text-align: center;
+        margin-inline: auto;
+    }
+}
