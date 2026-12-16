@@ -736,9 +736,11 @@ footer {
 
 /* a palavra ocupa a faixa entre o topo do painel e as setas —
    ancorada nas duas pontas, nunca esbarra nos controles */
+/* acima até dos enfeites da frente (z 4): a palavra muda de tamanho com
+   cada bebida, e nenhuma folha ou grão pode cobrir as letras */
 .hero-word {
     position: absolute;
-    z-index: 1;
+    z-index: 5;
     top: var(--panel-top);
     bottom: calc(var(--seam) + 96px);
     right: clamp(8px, 2vw, 44px);
