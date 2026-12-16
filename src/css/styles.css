@@ -2352,20 +2352,6 @@ footer {
     z-index: 1;
 }
 
-/* brilho: uma cópia clara do copo, visível só numa faixa diagonal,
-   como luz batendo no plástico */
-.cup-sheen {
-    position: absolute;
-    inset: 0;
-    z-index: 2;
-    pointer-events: none;
-    filter: brightness(1.9) saturate(.35);
-    mix-blend-mode: screen;
-    opacity: .55;
-    -webkit-mask-image: linear-gradient(112deg, transparent 37%, #000 50%, transparent 63%);
-    mask-image: linear-gradient(112deg, transparent 37%, #000 50%, transparent 63%);
-}
-
 /* sombra projetada no painel colorido, deslocada para baixo e para a
    direita: é ela que separa o copo da parede */
 .cup-shadow {
@@ -2395,7 +2381,7 @@ footer {
 }
 
 /* com a sombra na parede, a sombra própria do copo fica só de contato */
-.cup-3d>.home-image:not(.cup-sheen) {
+.cup-3d>.home-image {
     filter: drop-shadow(10px 22px 26px rgba(0, 0, 0, .42));
 }
 

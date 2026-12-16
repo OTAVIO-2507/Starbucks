@@ -31,7 +31,7 @@ O projeto reproduz uma página promocional no estilo da marca Starbucks, constru
 - Design tokens centralizados em `variables.css`
 - Página parada: o único movimento contínuo são os grãos e as folhas da hero, que seguem o mouse enquanto ele passa por cima dela, conforme a distância da câmera — os de perto andam mais e desfocam
 - Grãos e folhas são fotos geradas no Seedream 5.5 sobre fundo azul liso e recortadas uma a uma (14 grãos e 10 folhas, 360 KB no total)
-- Copo da hero parado, com brilho no plástico e sombra projetada no painel colorido
+- Copo da hero parado, com sombra projetada no painel colorido. As fotos dos produtos passaram por uma correção de tom (meios-tons mais densos, brancos sem estourar, um pouco mais de cor), porque saíram claras e leitosas demais
 - Letreiro "STARBUCKS" no rodapé com chantilly que escorre conforme a rolagem chega ao fim da página
 - Clientes, barista e membros do Clube com retratos de pessoas fictícias geradas por IA (Seedream 5.5), recortados em círculo
 - Cada bebida pinta a hero com a própria cor (campo, painel, subtítulo e miniatura ativa), com transição suave
