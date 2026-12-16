@@ -239,10 +239,9 @@ a.btn {
     border: 1.5px solid transparent;
     border-radius: var(--radius-pill);
     font-family: inherit;
-    font-size: .84rem;
-    font-weight: 800;
-    letter-spacing: .1em;
-    text-transform: uppercase;
+    font-size: .98rem;
+    font-weight: 700;
+    letter-spacing: 0;
     cursor: pointer;
     transition: var(--transition-standard);
 }
@@ -650,53 +649,42 @@ footer {
     gap: 14px 18px;
 }
 
+/* principal sólido verde, secundário só com contorno: um não disputa
+   atenção com o outro */
 .btn-hero-primary,
-.btn-hero-light {
-    gap: 10px;
+.btn-hero-ghost {
     padding: 14px 28px;
 }
 
-.btn-hero-primary i,
-.btn-hero-light i {
-    font-size: .95em;
-}
-
-.btn-hero-primary:hover i,
-.btn-hero-light:hover i {
-    transform: none;
-}
-
 .btn-hero-primary {
-    background-color: var(--green-panel);
-    color: var(--ink-950);
-    box-shadow: 0 12px 26px rgba(15, 157, 99, .28);
+    background-color: var(--green-600);
+    color: var(--white);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .28);
 }
 
 .btn-hero-primary:hover {
-    background-color: var(--green-bright);
-    transform: translateY(-3px);
-    box-shadow: 0 18px 34px rgba(15, 157, 99, .36);
-}
-
-.btn-hero-light {
-    background-color: var(--white);
-    color: var(--ink-950);
-    box-shadow: 0 12px 26px rgba(0, 0, 0, .3);
-}
-
-.btn-hero-light:hover {
-    background-color: var(--mint-100);
+    background-color: var(--green-700);
     transform: translateY(-3px);
 }
 
-.client-badge {
-    display: inline-flex;
+.btn-hero-ghost {
+    background-color: transparent;
+    border-color: rgba(255, 255, 255, .42);
+    color: var(--white);
+}
+
+.btn-hero-ghost:hover {
+    background-color: rgba(255, 255, 255, .08);
+    border-color: var(--white);
+    transform: translateY(-3px);
+}
+
+/* prova social sem moldura: avatares e uma linha de texto */
+.client-proof {
+    display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 20px 8px 10px;
-    background-color: rgba(255, 255, 255, .07);
-    border: 1px solid rgba(255, 255, 255, .14);
-    border-radius: var(--radius-pill);
+    gap: 12px;
+    margin-top: 26px;
 }
 
 .client-avatars {
@@ -704,32 +692,39 @@ footer {
 }
 
 .client-avatars img {
-    width: 34px;
-    height: 34px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
-    border: 2px solid var(--ink-950);
+    border: 2px solid var(--hero-field, var(--ink-950));
     background-color: var(--white);
     object-fit: cover;
-    margin-left: -12px;
+    margin-left: -10px;
+    transition: border-color .9s var(--ease-out);
 }
 
 .client-avatars img:first-child {
     margin-left: 0;
 }
 
-.client-info .stars {
-    display: flex;
-    gap: 3px;
-    color: var(--star);
-    font-size: 9px;
-    line-height: 1;
-    margin-bottom: 3px;
+.client-proof p {
+    font-size: .9rem;
+    color: var(--on-dark-soft);
 }
 
-.client-info span {
-    font-size: .78rem;
-    font-weight: 700;
+.client-proof strong {
     color: var(--white);
+    font-weight: 800;
+}
+
+.client-proof .fa-star {
+    color: var(--star);
+    font-size: .75em;
+    margin-left: 2px;
+}
+
+.client-proof .sep {
+    margin-inline: 6px;
+    opacity: .6;
 }
 
 /* --- palavra vertical --- */
