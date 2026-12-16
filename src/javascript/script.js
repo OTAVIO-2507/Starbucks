@@ -246,22 +246,24 @@ document.addEventListener('DOMContentLoaded', function () {
         { layer: 'far', kind: 'bean', n: 12, x: 58, y: 15, w: 18, rot: -10, d: .13 },
         { layer: 'far', kind: 'bean', n: 1, x: 84, y: 12, w: 16, rot: 85, d: .12 },
         { layer: 'far', kind: 'bean', n: 6, x: 72, y: 95, w: 20, rot: -45, d: .15 },
-        { layer: 'far', kind: 'bean', n: 11, x: 95, y: 38, w: 22, rot: 50, d: .16 },
-        { layer: 'far', kind: 'bean', n: 4, x: 90, y: 66, w: 18, rot: -70, d: .14 },
+        { layer: 'far', kind: 'bean', n: 11, x: 71, y: 6, w: 22, rot: 50, d: .16 },
+        { layer: 'far', kind: 'bean', n: 4, x: 64, y: 93, w: 18, rot: -70, d: .14 },
         // meio: nítidos, no plano do copo
         { layer: 'mid', kind: 'bean', n: 1, x: 2, y: 70, w: 50, rot: -25, d: .5 },
         { layer: 'mid', kind: 'bean', n: 7, x: 49, y: 32, w: 40, rot: 35, d: .45 },
         { layer: 'mid', kind: 'bean', n: 12, x: 54, y: 81, w: 52, rot: -60, d: .55 },
         { layer: 'mid', kind: 'bean', n: 9, x: 8, y: 41, w: 36, rot: 80, d: .42 },
         { layer: 'mid', kind: 'bean', n: 3, x: 44, y: 14, w: 34, rot: -15, d: .44 },
-        { layer: 'mid', kind: 'bean', n: 13, x: 97, y: 21, w: 42, rot: 25, d: .5 },
+        { layer: 'mid', kind: 'bean', n: 13, x: 76, y: 9, w: 34, rot: 25, d: .5 },
         { layer: 'mid', kind: 'leaf', n: 4, x: 53, y: 57, w: 120, rot: 20, d: .4 },
-        { layer: 'mid', kind: 'leaf', n: 9, x: 96, y: 54, w: 150, rot: -100, d: .45 },
+        { layer: 'mid', kind: 'leaf', n: 9, x: 99, y: 95, w: 130, rot: -40, d: .45 },
+        // A coluna da palavra vertical (borda direita do painel) fica livre:
+        // nenhum enfeite cai sobre as letras, qualquer que seja a bebida.
         // perto da câmera: grandes, desfocados, por cima do copo; as folhas
         // grandes entram cortadas pela borda da tela, como o pegador do mel
         { layer: 'front', kind: 'leaf', n: 3, edge: 'left', y: 66, w: 380, rot: -35, d: 1, blur: 3 },
         { layer: 'front', kind: 'leaf', n: 1, x: 44, y: 78, w: 330, rot: 18, d: .95, blur: 3.5 },
-        { layer: 'front', kind: 'leaf', n: 8, x: 89, y: -4, w: 260, rot: 150, d: .9, blur: 2.5 },
+        { layer: 'front', kind: 'leaf', n: 8, x: 99, y: -9, w: 230, rot: 165, d: .9, blur: 2.5 },
         { layer: 'front', kind: 'bean', n: 5, x: 47, y: 15, w: 105, rot: 40, d: .9, blur: 5 },
         { layer: 'front', kind: 'bean', n: 10, x: 60, y: 76, w: 120, rot: -20, d: 1, blur: 6 },
         { layer: 'front', kind: 'bean', n: 2, x: 79, y: 79, w: 86, rot: 70, d: .85, blur: 4 },
