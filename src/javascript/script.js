@@ -342,19 +342,28 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* =============================================================
        LETREIRO COM CHANTILLY
-       O creme é uma faixa no alto das letras mais gotas que descem.
-       Tudo passa pelo filtro "goo" (que funde as formas num líquido
-       só) e pela máscara das letras (o creme só existe sobre elas).
-       A rolagem até o fim da página decide o tamanho das gotas.
+       A palavra fica no tamanho natural da fonte, sem esticar: o script
+       só escolhe o tamanho para ela ocupar a largura do letreiro.
+       O creme é a cobertura no topo das letras mais gotas que escorrem.
+       As gotas não são sorteadas pela palavra toda: o script desenha o
+       texto numa tela invisível e procura as hastes verticais de cada
+       letra onde uma gota cabe inteira, para ela escorrer pela face da
+       letra e nunca cair no vão entre duas.
+       A rolagem até o fim da página conduz a animação em dois tempos:
+       a cobertura desce pelo topo das letras e, logo depois, as gotas
+       escorrem da esquerda para a direita, como creme sendo despejado.
        ============================================================= */
     const wordmark = document.querySelector('.wordmark');
     const cream = document.querySelector('.wordmark-cream');
+    const gloss = document.querySelector('.wordmark-gloss');
 
     if (wordmark && cream) {
         const ns = 'http://www.w3.org/2000/svg';
-        const CAP_TOP = 62;        // topo das maiúsculas no viewBox
-        const BASELINE = 226;      // linha de base do texto
-        const COAT = CAP_TOP + 20; // até onde o creme cobre sem escorrer
+        const VB_W = 1200;
+        const TARGET_W = 1150;     // largura da palavra no viewBox
+        const BASELINE = 226;
+        const CAP = 0.705;         // altura das maiúsculas da Nunito Sans, em em
+        const texts = wordmark.querySelectorAll('.wordmark-text');
 
         // gerador fixo: o creme escorre igual em toda visita
         let seed = 2507;
@@ -362,55 +371,110 @@ document.addEventListener('DOMContentLoaded', function () {
             seed = (seed * 1664525 + 1013904223) % 4294967296;
             return seed / 4294967296;
         };
+        const svgEl = (tag, attrs, parent) => {
+            const el = document.createElementNS(ns, tag);
+            for (const k in attrs) el.setAttribute(k, attrs[k]);
+            parent.appendChild(el);
+            return el;
+        };
 
-        const band = document.createElementNS(ns, 'rect');
-        band.setAttribute('x', 0);
-        band.setAttribute('y', 0);
-        band.setAttribute('width', 1200);
-        band.setAttribute('height', COAT);
-        cream.appendChild(band);
-
-        // borda ondulada: bolinhas na linha do creme que o goo funde
-        for (let x = 4; x < 1200; x += 13 + rand() * 9) {
-            const c = document.createElementNS(ns, 'circle');
-            c.setAttribute('cx', x.toFixed(1));
-            c.setAttribute('cy', (COAT - 2 + rand() * 6).toFixed(1));
-            c.setAttribute('r', (6 + rand() * 9).toFixed(1));
-            cream.appendChild(c);
-        }
-
-        const drips = [];
-        // poucas gotas, a maioria curta: o nome precisa continuar legível
-        for (let i = 0; i < 30; i++) {
-            const x = 8 + rand() * 1184;
-            const w = 7 + rand() * 7;
-            const max = 14 + Math.pow(rand(), 1.7) * (BASELINE - COAT - 34);
-            const delay = rand() * 0.4;
-            const body = document.createElementNS(ns, 'rect');
-            const tip = document.createElementNS(ns, 'circle');
-            body.setAttribute('x', (x - w / 2).toFixed(1));
-            body.setAttribute('y', COAT - 8);
-            body.setAttribute('width', w.toFixed(1));
-            body.setAttribute('rx', (w / 2).toFixed(1));
-            tip.setAttribute('cx', x.toFixed(1));
-            tip.setAttribute('r', (w * 0.64).toFixed(1));
-            cream.appendChild(body);
-            cream.appendChild(tip);
-            drips.push({ body, tip, max, delay });
-        }
-
+        let parts = null;          // cobertura, borda e gotas, depois de montadas
         let lastProgress = -1;
 
+        function build() {
+            // tamanho da fonte para a palavra ocupar TARGET_W sem distorcer
+            texts.forEach(t => { t.style.fontSize = '200px'; });
+            const natural = texts[0].getComputedTextLength() || 1;
+            const size = Math.min(262, 200 * TARGET_W / natural);
+            texts.forEach(t => { t.style.fontSize = size.toFixed(1) + 'px'; });
+            const capTop = BASELINE - CAP * size;
+            const coat = capTop + CAP * size * 0.26;   // até onde a cobertura chega
+            // a área do letreiro abraça as letras: sem vão em cima nem embaixo
+            const svg = wordmark.querySelector('svg');
+            const vbTop = Math.floor(capTop - 18);
+            svg.setAttribute('viewBox', `0 ${vbTop} ${VB_W} ${BASELINE + 16 - vbTop}`);
+
+            // a mesma palavra numa tela invisível, para achar as hastes
+            const W = VB_W, H = 250;
+            const cv = document.createElement('canvas');
+            cv.width = W;
+            cv.height = H;
+            const ctx = cv.getContext('2d', { willReadFrequently: true });
+            ctx.font = `900 ${size}px "Nunito Sans", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.fillText('STARBUCKS', W / 2, BASELINE);
+            const px = ctx.getImageData(0, 0, W, H).data;
+            const filled = (x, y) => px[(y * W + Math.round(x)) * 4 + 3] > 200;
+            // quantos px a coluna x continua dentro da letra a partir da cobertura
+            const run = x => {
+                let y = Math.round(coat) + 2;
+                while (y < BASELINE - 4 && filled(x, y)) y++;
+                return y - coat;
+            };
+
+            // candidatas: colunas em que uma gota de largura w cabe inteira
+            const candidates = [];
+            for (let x = 6; x < W - 6; x += 3) {
+                const w = 13 + rand() * 7;
+                const len = Math.min(run(x - w / 2), run(x), run(x + w / 2));
+                if (len > 34) candidates.push({ x, w, room: len - 12 });
+            }
+            // escolhe com folga entre elas; nem toda haste ganha gota
+            const drips = [];
+            let lastX = -99;
+            candidates.forEach(c => {
+                if (c.x - lastX < 40 || rand() < 0.25) return;
+                lastX = c.x;
+                drips.push(c);
+            });
+
+            cream.replaceChildren();
+            if (gloss) gloss.replaceChildren();
+
+            const band = svgEl('rect', { x: 0, y: capTop - 14, width: VB_W, height: 0 }, cream);
+            const rim = [];
+            for (let x = 4; x < VB_W; x += 12 + rand() * 8) {
+                rim.push(svgEl('circle', { cx: x.toFixed(1), cy: 0, r: (5 + rand() * 7).toFixed(1) }, cream));
+            }
+            const dripEls = drips.map(d => {
+                // atraso pela posição: o creme corre da esquerda para a direita
+                const delay = 0.22 + (d.x / VB_W) * 0.38 + rand() * 0.06;
+                const max = d.room * (0.4 + Math.pow(rand(), 0.7) * 0.6);
+                return {
+                    delay, max,
+                    body: svgEl('rect', { x: (d.x - d.w / 2).toFixed(1), y: (coat - 8).toFixed(1), width: d.w.toFixed(1), rx: (d.w / 2).toFixed(1), height: 0 }, cream),
+                    tip: svgEl('circle', { cx: d.x.toFixed(1), cy: coat.toFixed(1), r: (d.w * 0.66).toFixed(1) }, cream)
+                };
+            });
+            // brilho: um fio claro logo abaixo do topo da cobertura
+            const shine = gloss ? svgEl('rect', { x: 0, y: (capTop + 3).toFixed(1), width: VB_W, height: 0, rx: 3 }, gloss) : null;
+
+            parts = { capTop, coat, band, rim, dripEls, shine };
+            lastProgress = -1;
+            wordmarkScroll();
+        }
+
+        const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const clamp01 = t => Math.min(1, Math.max(0, t));
+
         function drawCream(progress) {
-            if (Math.abs(progress - lastProgress) < 0.002) return;
+            if (!parts || Math.abs(progress - lastProgress) < 0.002) return;
             lastProgress = progress;
-            drips.forEach(d => {
-                const t = Math.min(1, Math.max(0, (progress - d.delay) / (1 - d.delay)));
-                // sai devagar, ganha velocidade e assenta: como creme pesado
-                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-                const len = 6 + (d.max - 6) * eased;
+            const { capTop, coat, band, rim, dripEls, shine } = parts;
+            // 1º tempo: a cobertura desce do topo das letras até a linha dela
+            const c = ease(clamp01(progress / 0.3));
+            const edge = capTop + (coat - capTop) * c;
+            band.setAttribute('height', Math.max(0, edge - (capTop - 14)).toFixed(1));
+            rim.forEach(r => r.setAttribute('cy', (edge - 2).toFixed(1)));
+            if (shine) shine.setAttribute('height', (4 * c).toFixed(1));
+            // 2º tempo: as gotas escorrem, cada uma no seu momento
+            dripEls.forEach(d => {
+                const t = ease(clamp01((progress - d.delay) / 0.4));
+                const len = d.max * t;
                 d.body.setAttribute('height', (len + 8).toFixed(1));
-                d.tip.setAttribute('cy', (COAT + len - 2).toFixed(1));
+                d.tip.setAttribute('cy', (coat + len - 2).toFixed(1));
+                d.tip.setAttribute('opacity', t > 0.02 ? 1 : 0);
             });
         }
 
@@ -425,16 +489,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 drawCream(0);
                 return;
             }
-            // começa quando o letreiro entra pela base da tela e termina
-            // no fim da página — a rolagem que sobra é o tempo do creme
-            const start = rect.top + window.scrollY - vh + rect.height * 0.25;
+            // começa quando o letreiro entra pela base da tela e termina no
+            // fim da página: a rolagem que sobra é o tempo do creme
+            const start = rect.top + window.scrollY - vh + rect.height * 0.2;
             const end = document.documentElement.scrollHeight - vh;
             const span = Math.max(1, end - start);
-            drawCream(Math.min(1, Math.max(0, (window.scrollY - start) / span)));
+            drawCream(clamp01((window.scrollY - start) / span));
         }
 
         scrollHooks.push(wordmarkScroll);
-        wordmarkScroll();
+        // a medição precisa da fonte de verdade, não da reserva do sistema
+        (document.fonts ? document.fonts.load('900 100px "Nunito Sans"') : Promise.resolve())
+            .catch(() => null)
+            .then(build);
     }
 
     /* =============================================================
