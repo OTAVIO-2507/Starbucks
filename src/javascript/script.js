@@ -398,8 +398,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const footerEl = document.querySelector('footer');
 
     if (mobileCta && ctaHero && 'IntersectionObserver' in window) {
-        let heroOn = true, footerOn = false;
-        const syncCta = () => mobileCta.classList.toggle('is-visible', !heroOn && !footerOn);
+        let heroOn = true, footerOn = false, caldaOn = false;
+        // também sai na seção do caramelo, que tem o próprio "Ver no menu"
+        // e ficava com o botão coberto pela barra
+        const syncCta = () => mobileCta.classList.toggle('is-visible', !heroOn && !footerOn && !caldaOn);
+        const caldaEl = document.getElementById('calda');
+        if (caldaEl) {
+            new IntersectionObserver(([e]) => { caldaOn = e.isIntersecting; syncCta(); }, { rootMargin: '-30% 0px -30% 0px' }).observe(caldaEl);
+        }
         new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; syncCta(); }, { threshold: 0.15 }).observe(ctaHero);
         if (footerEl) {
             new IntersectionObserver(([e]) => { footerOn = e.isIntersecting; syncCta(); }).observe(footerEl);

@@ -2286,43 +2286,77 @@ footer {
     }
 
     .calda-lead,
-    .calda-steps li p,
-    .calda-steps li::before,
-    .calda-num {
+    .calda-steps li::before {
         display: none;
     }
 
+    /* etapas como os traços dos stories: três segmentos que se enchem
+       conforme a calda cai, e embaixo só a etapa da vez. Ocupa uma linha
+       e não quebra, qualquer que seja a largura da tela */
     .calda-steps {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding-bottom: 50px;
         margin-bottom: 18px;
     }
 
     .calda-steps li {
+        --f: clamp(0, var(--p) * 3 - var(--i), 1);
+        position: static;
         display: block;
-        padding: 7px 14px;
-        border: 1.5px solid var(--caramel-200);
-        border-radius: var(--radius-pill);
-        background-color: var(--white);
+        height: 4px;
+        padding: 0;
+        border-radius: 4px;
         opacity: 1;
+        background: linear-gradient(90deg, var(--caramel-500) calc(var(--f) * 100%), var(--caramel-200) 0);
     }
 
-    .calda-steps h3 {
-        margin: 0;
-        font-size: .82rem;
-        font-weight: 700;
-        color: var(--ink-700);
-        white-space: nowrap;
+    .calda-steps li:nth-child(1) { --i: 0; }
+    .calda-steps li:nth-child(2) { --i: 1; }
+    .calda-steps li:nth-child(3) { --i: 2; }
+
+    .calda-steps li > * {
+        display: none;
     }
 
-    .calda-steps li.is-active {
-        background-color: var(--caramel-500);
-        border-color: var(--caramel-500);
+    .calda-steps li.is-active .calda-num,
+    .calda-steps li.is-active h3,
+    .calda-steps li.is-active p {
+        display: block;
+        position: absolute;
+        left: 0;
+    }
+
+    .calda-steps li.is-active .calda-num {
+        top: 13px;
+        line-height: 20px;
+        width: auto;
+        height: auto;
+        border: 0;
+        background: none;
+        font-size: .78rem;
+        font-weight: 800;
+        color: var(--caramel-700);
     }
 
     .calda-steps li.is-active h3 {
-        color: var(--white);
+        top: 13px;
+        left: 26px;
+        line-height: 20px;
+        font-size: 1rem;
+        white-space: nowrap;
+    }
+
+    .calda-steps li.is-active p {
+        top: 34px;
+        font-size: .85rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+        right: 0;
     }
 
     .calda-track {
