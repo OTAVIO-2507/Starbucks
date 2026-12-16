@@ -550,11 +550,10 @@
                     <filter id="wm-depth" x="-5%" y="-20%" width="110%" height="160%">
                         <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#06130f" flood-opacity=".45" />
                     </filter>
-                    <!--o creme só existe sobre as letras: o traço engorda a máscara
-                        para o creme transbordar um pouco das bordas, como cobertura de verdade-->
+                    <!--o creme só existe sobre as letras: o traço fino deixa uma beirada
+                        mínima, como cobertura assentada, sem sobrar para fora-->
                     <mask id="wm-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="250">
-                        <text class="wordmark-text" x="600" y="226" text-anchor="middle" textLength="1170"
-                            lengthAdjust="spacingAndGlyphs" fill="#fff" stroke="#fff" stroke-width="12"
+                        <text class="wordmark-text" x="600" y="226" text-anchor="middle" fill="#fff" stroke="#fff" stroke-width="3"
                             stroke-linejoin="round">STARBUCKS</text>
                     </mask>
                     <linearGradient id="wm-cream" gradientUnits="userSpaceOnUse" x1="0" y1="40" x2="0" y2="240">
@@ -568,12 +567,12 @@
                     </linearGradient>
                 </defs>
 
-                <text class="wordmark-text" x="600" y="226" text-anchor="middle" textLength="1170"
-                    lengthAdjust="spacingAndGlyphs" fill="url(#wm-letter)">STARBUCKS</text>
+                <text class="wordmark-text" x="600" y="226" text-anchor="middle" fill="url(#wm-letter)">STARBUCKS</text>
 
                 <g filter="url(#wm-depth)">
                     <g mask="url(#wm-mask)">
                         <g class="wordmark-cream" filter="url(#wm-goo)" fill="url(#wm-cream)"></g>
+                        <g class="wordmark-gloss" fill="#fff" opacity=".55"></g>
                     </g>
                 </g>
             </svg>
