@@ -532,8 +532,8 @@ footer {
     /* a bebida escolhida pinta a hero: o script troca as duas cores e a
        transição faz a mudança escorrer em vez de piscar. O padrão é o do
        Tropical, a bebida que abre a página */
-    --hero-field: #1f0d0a;
-    --hero-panel: #e4572e;
+    --hero-field: #0b1e19;
+    --hero-panel: #0f9d63;
     background-color: var(--hero-field);
     transition: background-color .9s var(--ease-out);
     --panel-top: clamp(80px, 10vh, 116px);
