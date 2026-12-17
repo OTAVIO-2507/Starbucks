@@ -2222,6 +2222,24 @@ footer {
     visibility: visible;
 }
 
+/* animação ligada mas quadros ainda chegando: nada de mostrar o copo já
+   com calda. O copo entra com um fade quando o primeiro quadro (sem calda)
+   está pronto, o que leva uma fração de segundo */
+.calda-visual.is-animated .calda-photo {
+    visibility: hidden;
+}
+
+.calda-visual.is-animated .calda-body,
+.calda-visual.is-animated .calda-canvas {
+    opacity: 0;
+    transition: opacity .35s var(--ease-out);
+}
+
+.calda-visual.is-animated.is-ready .calda-body,
+.calda-visual.is-animated.is-ready .calda-canvas {
+    opacity: 1;
+}
+
 .calda-visual.is-ready .calda-photo {
     visibility: hidden;
 }

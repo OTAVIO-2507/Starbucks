@@ -604,7 +604,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const caldaBody = document.querySelector('.calda-body');
     const caldaLayers = Array.from(document.querySelectorAll('.calda-steps li'));
     const caldaCtx = caldaCanvas ? caldaCanvas.getContext('2d') : null;
-    let caldaFrames = null;
+    let caldaFrames = [];   // quadros já decodificados, por índice
+    let caldaReady = false; // corpo e primeiro quadro prontos: a cena pode começar
     let caldaTarget = 0;    // onde a rolagem manda a calda estar (0 → 1)
     let caldaCurrent = 0;   // onde ela está agora, alcançando o alvo
     let caldaLoop = 0;
@@ -635,15 +636,25 @@ document.addEventListener('DOMContentLoaded', function () {
                 layer.classList.toggle('is-done', i < active);
             });
         }
-        if (!caldaFrames) return;
+        if (!caldaReady) return;
         // quadro mais próximo, sem misturar dois: o fio de caramelo muda de
         // lugar de um quadro para o outro, e a mistura mostraria dois fios.
-        // A inércia da rolagem já deixa a troca de quadros suave
-        const i = Math.round(p * (caldaFrames.length - 1));
-        if (i === caldaDrawn) return;
+        // A inércia da rolagem já deixa a troca de quadros suave.
+        // Enquanto nem todos chegaram, vale o mais próximo já carregado
+        const want = Math.round(p * (CALDA.frames - 1));
+        const i = nearestFrame(want);
+        if (i < 0 || i === caldaDrawn) return;
         caldaDrawn = i;
         caldaCtx.clearRect(0, 0, CALDA.w, CALDA.topH);
         caldaCtx.drawImage(caldaFrames[i], 0, 0, CALDA.w, CALDA.topH);
+    }
+
+    function nearestFrame(want) {
+        for (let d = 0; d < CALDA.frames; d++) {
+            if (caldaFrames[want - d]) return want - d;
+            if (caldaFrames[want + d]) return want + d;
+        }
+        return -1;
     }
 
     // o canvas guarda só os pixels que a tela mostra (tamanho exibido x
@@ -682,27 +693,67 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!caldaLoop) caldaLoop = requestAnimationFrame(caldaStep);
     }
 
-    function loadCalda() {
-        const jobs = [];
-        for (let i = 1; i <= CALDA.frames; i++) {
-            const img = new Image();
-            img.decoding = 'async';
-            img.src = CALDA.path + String(i).padStart(3, '0') + '.webp';
-            jobs.push(img.decode().then(() =>
-                window.createImageBitmap ? createImageBitmap(img) : img));
+    // Ordem de carregamento: o corpo e o primeiro quadro (o copo sem calda)
+    // vêm antes de tudo, e com eles a cena já começa. Depois o último quadro
+    // e o resto do mais espaçado para o mais fino (de 16 em 16, de 8 em 8...):
+    // logo no início a rolagem já tem a calda inteira, só com menos quadros,
+    // e cada quadro novo preenche um vão
+    function frameOrder() {
+        const order = [0, CALDA.frames - 1];
+        const seen = new Set(order);
+        for (let step = 16; step >= 1; step = step / 2) {
+            for (let i = 0; i < CALDA.frames; i += step) {
+                if (!seen.has(i)) { seen.add(i); order.push(i); }
+            }
         }
-        // o corpo fixo também precisa estar pronto antes da troca
+        return order;
+    }
+
+    function loadFrame(i) {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = CALDA.path + String(i + 1).padStart(3, '0') + '.webp';
+        return img.decode()
+            .then(() => (window.createImageBitmap ? createImageBitmap(img) : img))
+            .then(frame => {
+                caldaFrames[i] = frame;
+                // redesenha se o quadro novo fica mais perto de onde a calda está
+                if (caldaReady) {
+                    const want = Math.round(caldaCurrent * (CALDA.frames - 1));
+                    if (Math.abs(i - want) < Math.abs(caldaDrawn - want)) {
+                        caldaDrawn = -1;
+                        paintCalda(caldaCurrent);
+                    }
+                }
+            });
+    }
+
+    let caldaLoading = false;
+
+    function loadCalda() {
+        if (caldaLoading) return;
+        caldaLoading = true;
+        const order = frameOrder();
+        const first = [loadFrame(order.shift())];
         if (caldaBody) {
             caldaBody.loading = 'eager';
-            jobs.push(caldaBody.decode().then(() => null));
+            first.push(caldaBody.decode());
         }
-        Promise.all(jobs).then(frames => {
-            caldaFrames = frames.slice(0, CALDA.frames);
+        Promise.all(first).then(() => {
+            caldaReady = true;
             caldaVisual.classList.add('is-ready');
             sizeCalda();
             window.addEventListener('resize', sizeCalda, { passive: true });
+            // o resto em fila, poucos por vez, sem disputar a rede com a página
+            let next = 0;
+            const pump = () => {
+                if (next >= order.length) return;
+                loadFrame(order[next++]).catch(() => null).then(pump);
+            };
+            for (let k = 0; k < 4; k++) pump();
         }).catch(() => {
             // sem os quadros fica a foto final, que já é o estado "com calda"
+            caldaVisual.classList.remove('is-animated');
         });
     }
 
@@ -717,15 +768,23 @@ document.addEventListener('DOMContentLoaded', function () {
         scrollHooks.push(caldaScroll);
         caldaScroll();
 
-        if (caldaCtx && CALDA.frames && !saveData && 'IntersectionObserver' in window) {
-            // só baixa os quadros quando a seção está chegando
-            const caldaObserver = new IntersectionObserver((entries, obs) => {
-                if (entries.some(e => e.isIntersecting)) {
-                    obs.disconnect();
-                    loadCalda();
-                }
-            }, { rootMargin: '900px 0px' });
-            caldaObserver.observe(caldaTrack);
+        if (caldaCtx && CALDA.frames && !saveData) {
+            // com a animação ligada, a foto final (com calda) não aparece: a
+            // cena começa no copo sem calda, mesmo descendo rápido até aqui
+            caldaVisual.classList.add('is-animated');
+            // baixa assim que a página termina de carregar, sem esperar a
+            // seção chegar perto; se a pessoa chegar antes, começa na hora
+            if (document.readyState === 'complete') loadCalda();
+            else window.addEventListener('load', loadCalda, { once: true });
+            if ('IntersectionObserver' in window) {
+                const caldaObserver = new IntersectionObserver((entries, obs) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        obs.disconnect();
+                        loadCalda();
+                    }
+                }, { rootMargin: '1600px 0px' });
+                caldaObserver.observe(caldaTrack);
+            }
         }
     }
 
