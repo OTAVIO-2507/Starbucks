@@ -13,7 +13,7 @@ Landing page responsiva com o tema Starbucks, desenvolvida com metodologia mobil
 
 <br>
 
-[![Prévia do projeto](src/images/capa-readme.jpg)](https://otavio-2507.github.io/Starbucks/)
+[![Prévia do projeto](src/images/capa-readme-matcha.jpg)](https://otavio-2507.github.io/Starbucks/)
 
 </div>
 
